@@ -1,0 +1,1619 @@
+{
+  "name": "PhuongTuongFullGroundTruthSurvey",
+  "mapId": 1,
+  "description": "100% Legacy Ground-Truth deterministic Set-Cover & E2E survey for Phượng Tường Phủ (Map 1): 76/76 active DialogNPCs (3x3 Region AOI verified across 22 hubs), 15/15 MapObjects (5 storage boxes, citywar bulletins, ladder boards, signposts & quest pickups), 7/7 Traps (4 bidirectional city gates 0<->1 + 3 cross-map portals), 0/0 ScriptedMonster groups, Lv1 blocked vs Lv80 unlocked gates, real shop purchase (0x5D) & storage box money deposit/withdraw (0x73).",
+  "account": "gm_pt_01",
+  "password": "123456",
+  "roleName": "KhaoSat001",
+  "nativePlaceId": 53,
+  "autoExportFailingCaptures": true,
+  "steps": [
+    {
+      "name": "LoginStarterForMap1",
+      "type": "login",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "notes": "T=0 character creation at Lv 1 (nativePlaceId=53), then teleport to Phượng Tường Phủ (Map 1)."
+    },
+    {
+      "name": "TeleportLv1Obj01_1542_3108",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1541,
+      "tileY": 3108
+    },
+    {
+      "name": "ClickLv1Obj01_Data3_1542_3108",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1542,
+      "tileY": 3108,
+      "dataId": 3,
+      "maxRadiusTiles": 8,
+      "notes": "bảng cáo thị 1 -> \\script\\missions\\citywar_global\\citybulletin.lua"
+    },
+    {
+      "name": "CloseLv1Obj01",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj02_1571_3117",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1571,
+      "tileY": 3118
+    },
+    {
+      "name": "ClickLv1Obj02_Data1_1571_3117",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1571,
+      "tileY": 3117,
+      "dataId": 1,
+      "maxRadiusTiles": 8,
+      "notes": "Bảo rương 1 -> \\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-储物箱3.lua"
+    },
+    {
+      "name": "CloseLv1Obj02",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj03_1657_3155",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1658,
+      "tileY": 3156
+    },
+    {
+      "name": "ClickLv1Obj03_Data1_1657_3155",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1657,
+      "tileY": 3155,
+      "dataId": 1,
+      "maxRadiusTiles": 8,
+      "notes": "Bảo rương 1 -> \\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-储物箱5.lua"
+    },
+    {
+      "name": "CloseLv1Obj03",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj04_1663_3150",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1662,
+      "tileY": 3150
+    },
+    {
+      "name": "ClickLv1Obj04_Data4_1663_3150",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1663,
+      "tileY": 3150,
+      "dataId": 4,
+      "maxRadiusTiles": 8,
+      "notes": "bảng cáo thị 2 -> \\script\\missions\\citywar_global\\citybulletin.lua"
+    },
+    {
+      "name": "CloseLv1Obj04",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj05_1584_3173",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1587,
+      "tileY": 3175
+    },
+    {
+      "name": "ClickLv1Obj05_Data3_1584_3173",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1584,
+      "tileY": 3173,
+      "dataId": 3,
+      "maxRadiusTiles": 8,
+      "notes": "bảng cáo thị 1 -> \\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-告示牌1.lua"
+    },
+    {
+      "name": "CloseLv1Obj05",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj06_1592_3170",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1591,
+      "tileY": 3170
+    },
+    {
+      "name": "ClickLv1Obj06_Data1_1592_3170",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1592,
+      "tileY": 3170,
+      "dataId": 1,
+      "maxRadiusTiles": 8,
+      "notes": "Bảo rương 1 -> \\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-储物箱1.lua"
+    },
+    {
+      "name": "CloseLv1Obj06",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj07_1543_3217",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1542,
+      "tileY": 3217
+    },
+    {
+      "name": "ClickLv1Obj07_Data1_1543_3217",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1543,
+      "tileY": 3217,
+      "dataId": 1,
+      "maxRadiusTiles": 8,
+      "notes": "Bảo rương 1 -> \\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-储物箱4.lua"
+    },
+    {
+      "name": "CloseLv1Obj07",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj08_1891_3216",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1890,
+      "tileY": 3217
+    },
+    {
+      "name": "ClickLv1Obj08_Data296_1891_3216",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1891,
+      "tileY": 3216,
+      "dataId": 296,
+      "maxRadiusTiles": 8,
+      "notes": "dấu hiệu 43 -> \\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-路标1.lua"
+    },
+    {
+      "name": "CloseLv1Obj08",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj09_1533_3248",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1532,
+      "tileY": 3248
+    },
+    {
+      "name": "ClickLv1Obj09_Data3_1533_3248",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1533,
+      "tileY": 3248,
+      "dataId": 3,
+      "maxRadiusTiles": 8,
+      "notes": "bảng cáo thị 1 -> \\script\\missions\\citywar_global\\citybulletin.lua"
+    },
+    {
+      "name": "CloseLv1Obj09",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj10_1632_3259",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1631,
+      "tileY": 3259
+    },
+    {
+      "name": "ClickLv1Obj10_Data1_1632_3259",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1632,
+      "tileY": 3259,
+      "dataId": 1,
+      "maxRadiusTiles": 8,
+      "notes": "Bảo rương 1 -> \\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-储物箱2.lua"
+    },
+    {
+      "name": "CloseLv1Obj10",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj11_1516_3267",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1513,
+      "tileY": 3267
+    },
+    {
+      "name": "ClickLv1Obj11_Data3_1516_3267",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1516,
+      "tileY": 3267,
+      "dataId": 3,
+      "maxRadiusTiles": 8,
+      "notes": "bảng cáo thị 1 -> \\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-告示牌4.lua"
+    },
+    {
+      "name": "CloseLv1Obj11",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj12_1648_3292",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1647,
+      "tileY": 3292
+    },
+    {
+      "name": "ClickLv1Obj12_Data3_1648_3292",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1648,
+      "tileY": 3292,
+      "dataId": 3,
+      "maxRadiusTiles": 8,
+      "notes": "bảng cáo thị 1 -> \\script\\missions\\citywar_global\\citybulletin.lua"
+    },
+    {
+      "name": "CloseLv1Obj12",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj13_1671_3311",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1671,
+      "tileY": 3313
+    },
+    {
+      "name": "ClickLv1Obj13_Data3_1671_3311",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1671,
+      "tileY": 3311,
+      "dataId": 3,
+      "maxRadiusTiles": 8,
+      "notes": "bảng cáo thị 1 -> \\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-告示牌2.lua"
+    },
+    {
+      "name": "CloseLv1Obj13",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj14_1222_3375",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1223,
+      "tileY": 3376
+    },
+    {
+      "name": "ClickLv1Obj14_Data295_1222_3375",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1222,
+      "tileY": 3375,
+      "dataId": 295,
+      "maxRadiusTiles": 8,
+      "notes": "dấu hiệu 42 -> \\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-路标3.lua"
+    },
+    {
+      "name": "CloseLv1Obj14",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1Obj15_1797_3583",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1798,
+      "tileY": 3583
+    },
+    {
+      "name": "ClickLv1Obj15_Data296_1797_3583",
+      "type": "click_object",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1797,
+      "tileY": 3583,
+      "dataId": 296,
+      "maxRadiusTiles": 8,
+      "notes": "dấu hiệu 43 -> \\script\\西北南区\\凤翔\\地图Obj\\西北南区-凤翔府-路标2.lua"
+    },
+    {
+      "name": "CloseLv1Obj15",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1GateNpc01_1511_2744",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1510,
+      "tileY": 2744
+    },
+    {
+      "name": "CheckLv1BlockedNpc01_1511_2744",
+      "type": "interact_npc",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1511,
+      "tileY": 2744,
+      "npcName": "Thuyền phu Giáp",
+      "maxRadiusTiles": 8,
+      "notes": "Lv 1 < 5 blocked check on 'Thuyền phu Giáp' (\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-码头船夫对话.lua)."
+    },
+    {
+      "name": "CloseLv1BlockedNpc01",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1GateNpc02_1557_2756",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1558,
+      "tileY": 2756
+    },
+    {
+      "name": "CheckLv1BlockedNpc02_1557_2756",
+      "type": "interact_npc",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1557,
+      "tileY": 2756,
+      "npcName": "Thuyền phu Bính",
+      "maxRadiusTiles": 8,
+      "notes": "Lv 1 < 5 blocked check on 'Thuyền phu Bính' (\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-码头船夫对话.lua)."
+    },
+    {
+      "name": "CloseLv1BlockedNpc02",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1GateNpc03_1619_3090",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1618,
+      "tileY": 3090
+    },
+    {
+      "name": "CheckLv1BlockedNpc03_1619_3090",
+      "type": "interact_npc",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1619,
+      "tileY": 3090,
+      "npcName": "Dã Tẩu",
+      "maxRadiusTiles": 8,
+      "notes": "Lv 1 < 10 blocked check on 'Dã Tẩu' (\\script\\Global\\seasonnpc.lua)."
+    },
+    {
+      "name": "CloseLv1BlockedNpc03",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "TeleportLv1CityXaPhu_1559_3106",
+      "type": "gm_teleport",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1558,
+      "tileY": 3106
+    },
+    {
+      "name": "CheckLv1CityXaPhuAllowed",
+      "type": "interact_npc",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks",
+      "mapId": 1,
+      "tileX": 1559,
+      "tileY": 3106,
+      "npcName": "Xa phu",
+      "maxRadiusTiles": 8,
+      "notes": "CityStationCommon allows Lv 1 travel menu on major cities."
+    },
+    {
+      "name": "CloseLv1CityXaPhu",
+      "type": "close_dialog",
+      "region": "Stage 1 - Lv1 Map Objects & Level-Gated Blocks"
+    },
+    {
+      "name": "EnsurePeaceBeforeCityGates",
+      "type": "gm_set_fight_mode",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "value": 0
+    },
+    {
+      "name": "TeleportGate01Inside_265525002",
+      "type": "gm_teleport",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "tileX": 1671,
+      "tileY": 3150
+    },
+    {
+      "name": "StepGate01Outbound_0To1_265525002",
+      "type": "step_trap",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "trapId": 265525002,
+      "expectedMapId": 1,
+      "expectedFightMode": 1,
+      "notes": "Outbound FightMode 0 -> 1 via \\script\\西北南区\\凤翔\\连接trap\\凤翔北门.lua"
+    },
+    {
+      "name": "TeleportGate01Outside_265525002",
+      "type": "gm_teleport",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "tileX": 1674,
+      "tileY": 3145
+    },
+    {
+      "name": "StepGate01Inbound_1To0_265525002",
+      "type": "step_trap",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "trapId": 265525002,
+      "expectedMapId": 1,
+      "expectedFightMode": 0,
+      "notes": "Inbound FightMode 1 -> 0 via \\script\\西北南区\\凤翔\\连接trap\\凤翔北门.lua"
+    },
+    {
+      "name": "TeleportGate02Inside_305132272",
+      "type": "gm_teleport",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "tileX": 1513,
+      "tileY": 3260
+    },
+    {
+      "name": "StepGate02Outbound_0To1_305132272",
+      "type": "step_trap",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "trapId": 305132272,
+      "expectedMapId": 1,
+      "expectedFightMode": 1,
+      "notes": "Outbound FightMode 0 -> 1 via \\script\\西北南区\\凤翔\\连接trap\\凤翔南门.lua"
+    },
+    {
+      "name": "TeleportGate02Outside_305132272",
+      "type": "gm_teleport",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "tileX": 1511,
+      "tileY": 3264
+    },
+    {
+      "name": "StepGate02Inbound_1To0_305132272",
+      "type": "step_trap",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "trapId": 305132272,
+      "expectedMapId": 1,
+      "expectedFightMode": 0,
+      "notes": "Inbound FightMode 1 -> 0 via \\script\\西北南区\\凤翔\\连接trap\\凤翔南门.lua"
+    },
+    {
+      "name": "TeleportGate03Inside_1063802129",
+      "type": "gm_teleport",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "tileX": 1664,
+      "tileY": 3307
+    },
+    {
+      "name": "StepGate03Outbound_0To1_1063802129",
+      "type": "step_trap",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "trapId": 1063802129,
+      "expectedMapId": 1,
+      "expectedFightMode": 1,
+      "notes": "Outbound FightMode 0 -> 1 via \\script\\西北南区\\凤翔\\连接trap\\凤翔东门.lua"
+    },
+    {
+      "name": "TeleportGate03Outside_1063802129",
+      "type": "gm_teleport",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "tileX": 1667,
+      "tileY": 3312
+    },
+    {
+      "name": "StepGate03Inbound_1To0_1063802129",
+      "type": "step_trap",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "trapId": 1063802129,
+      "expectedMapId": 1,
+      "expectedFightMode": 0,
+      "notes": "Inbound FightMode 1 -> 0 via \\script\\西北南区\\凤翔\\连接trap\\凤翔东门.lua"
+    },
+    {
+      "name": "TeleportGate04Inside_1603405750",
+      "type": "gm_teleport",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "tileX": 1541,
+      "tileY": 3098
+    },
+    {
+      "name": "StepGate04Outbound_0To1_1603405750",
+      "type": "step_trap",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "trapId": 1603405750,
+      "expectedMapId": 1,
+      "expectedFightMode": 1,
+      "notes": "Outbound FightMode 0 -> 1 via \\script\\西北南区\\凤翔\\连接trap\\凤翔西门.lua"
+    },
+    {
+      "name": "TeleportGate04Outside_1603405750",
+      "type": "gm_teleport",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "tileX": 1536,
+      "tileY": 3093
+    },
+    {
+      "name": "StepGate04Inbound_1To0_1603405750",
+      "type": "step_trap",
+      "region": "Stage 2 - Bidirectional City Gates (0 <-> 1)",
+      "mapId": 1,
+      "trapId": 1603405750,
+      "expectedMapId": 1,
+      "expectedFightMode": 0,
+      "notes": "Inbound FightMode 1 -> 0 via \\script\\西北南区\\凤翔\\连接trap\\凤翔西门.lua"
+    },
+    {
+      "name": "UpgradeLevel80ForFullCityUnlock",
+      "type": "gm_set_level",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "level": 80
+    },
+    {
+      "name": "Grant500kSilverForEconomyAndQuests",
+      "type": "gm_set_money",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "value": 500000
+    },
+    {
+      "name": "LearnHangLongBatVuSkill14",
+      "type": "gm_learn_skill",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "value": 14,
+      "level": 5
+    },
+    {
+      "name": "TeleportSetCoverHub01_1591_3150",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1591,
+      "tileY": 3150,
+      "notes": "Covers 11 NPCs: Người bán rau(1579,3129), Con bạc(1586,3134), Tần Nhị ca(1599,3166), Con bạc(1589,3150), Con bạc(1587,3138), Chủ sòng bạc(1593,3143), ... (+5 more)"
+    },
+    {
+      "name": "CrawlSetCoverHub01",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub02_1602_3208",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1602,
+      "tileY": 3208,
+      "notes": "Covers 8 NPCs: Ông chủ dược điếm(1602,3190), Thợ rèn(1617,3194), Dư Vũ(1596,3230), Võ Lâm truyền nhân(1625,3205), Sứ Giả Quốc Khánh(1590,3194), Hằng Nga Tiên Tử(1596,3200), ... (+2 more)"
+    },
+    {
+      "name": "CrawlSetCoverHub02",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub03_1575_3188",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1575,
+      "tileY": 3188,
+      "notes": "Covers 3 NPCs: Nha Môn sai dịch(1575,3184), Nha Môn sai dịch(1577,3181), Chủ tiệm tạp hóa(1559,3205)"
+    },
+    {
+      "name": "CrawlSetCoverHub03",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub04_1527_3204",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1527,
+      "tileY": 3204,
+      "notes": "Covers 3 NPCs: Ông chủ Tiêu cục(1542,3188), Sầm Hùng(1536,3213), Nhiếp Thí Trần(1506,3198)"
+    },
+    {
+      "name": "CrawlSetCoverHub04",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub05_1523_3159",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1523,
+      "tileY": 3159,
+      "notes": "Covers 4 NPCs: Đậu Đậu(1518,3141), Lữ Lão Hán(1528,3158), Bành Tiểu đệ(1544,3147), Thang Bao Tử(1511,3180)"
+    },
+    {
+      "name": "CrawlSetCoverHub05",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub06_1550_3108",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1550,
+      "tileY": 3108,
+      "notes": "Covers 4 NPCs: Vệ binh thành môn(1542,3096), Vệ binh thành môn(1538,3101), Tăng Vân Anh(1562,3129), Dịch quan(1566,3115)"
+    },
+    {
+      "name": "CrawlSetCoverHub06",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub07_1583_3056",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1583,
+      "tileY": 3056,
+      "notes": "Covers 1 NPCs: Ăn mày(1583,3056)"
+    },
+    {
+      "name": "CrawlSetCoverHub07",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub08_1622_3015",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1622,
+      "tileY": 3015,
+      "notes": "Covers 1 NPCs: Trương Thiết Chủy(1622,3015)"
+    },
+    {
+      "name": "CrawlSetCoverHub08",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub09_1763_3052",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1763,
+      "tileY": 3052,
+      "notes": "Covers 1 NPCs: Phan Như Long(1764,3052)"
+    },
+    {
+      "name": "CrawlSetCoverHub09",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub10_1629_3063",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1629,
+      "tileY": 3063,
+      "notes": "Covers 1 NPCs: Trụ trì Pháp Môn tự(1630,3063)"
+    },
+    {
+      "name": "CrawlSetCoverHub10",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub11_1611_3096",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1611,
+      "tileY": 3096,
+      "notes": "Covers 5 NPCs: Ăn mày(1609,3082), Hàng rong(1619,3101), Dã Tẩu(1619,3090), Giang Bà Bà(1599,3106), Sứ Giả Hoạt Động(1611,3096)"
+    },
+    {
+      "name": "CrawlSetCoverHub11",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub12_1627_3144",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1627,
+      "tileY": 3144,
+      "notes": "Covers 3 NPCs: Ông chủ tửu điếm(1624,3135), Thái Đại thúc(1636,3123), Ông chủ đồ cổ(1625,3168)"
+    },
+    {
+      "name": "CrawlSetCoverHub12",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub13_1671_3151",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1671,
+      "tileY": 3151,
+      "notes": "Covers 2 NPCs: Vệ binh thành môn(1668,3148), Vệ binh thành môn(1673,3153)"
+    },
+    {
+      "name": "CrawlSetCoverHub13",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub14_1683_3194",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1683,
+      "tileY": 3194,
+      "notes": "Covers 1 NPCs: Hồ Viên Ngoại(1683,3194)"
+    },
+    {
+      "name": "CrawlSetCoverHub14",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub15_1653_3210",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1653,
+      "tileY": 3210,
+      "notes": "Covers 4 NPCs: Bán ngựa(1638,3192), Thái Thẩm Thẩm(1653,3215), Mẹ của Đậu Đậu(1652,3215), Sứ giả liên đấu(1673,3219)"
+    },
+    {
+      "name": "CrawlSetCoverHub15",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub16_1683_3240",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1683,
+      "tileY": 3240,
+      "notes": "Covers 1 NPCs: Sứ giả liên đấu(1683,3240)"
+    },
+    {
+      "name": "CrawlSetCoverHub16",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub17_1630_3254",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1630,
+      "tileY": 3254,
+      "notes": "Covers 4 NPCs: Chủ tiệm cầm đồ(1627,3239), Người thu tiền tiệm cầm đồ(1628,3240), Thúy Thúy(1626,3276), Tiếp Đầu Công Thành Chiến(1642,3270)"
+    },
+    {
+      "name": "CrawlSetCoverHub17",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub18_1586_3242",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1586,
+      "tileY": 3242,
+      "notes": "Covers 6 NPCs: Dư Tẩu(1577,3236), A Kiều(1578,3235), Mẫu Đơn(1575,3238), A Ngưu(1570,3257), Chủ lữ quán(1609,3237), Chủ tiệm trà(1600,3260)"
+    },
+    {
+      "name": "CrawlSetCoverHub18",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub19_1552_3242",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1552,
+      "tileY": 3242,
+      "notes": "Covers 1 NPCs: Chủ Tiền trang(1553,3241)"
+    },
+    {
+      "name": "CrawlSetCoverHub19",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub20_1510_3263",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1510,
+      "tileY": 3263,
+      "notes": "Covers 2 NPCs: Vệ binh thành môn(1509,3262), Vệ binh thành môn(1513,3266)"
+    },
+    {
+      "name": "CrawlSetCoverHub20",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub21_1586_3300",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1586,
+      "tileY": 3300,
+      "notes": "Covers 2 NPCs: Trương Tử Thiện(1586,3294), Ngạo Vân Tông(1587,3303)"
+    },
+    {
+      "name": "CrawlSetCoverHub21",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportSetCoverHub22_1667_3311",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1667,
+      "tileY": 3311,
+      "notes": "Covers 2 NPCs: Vệ binh thành môn(1668,3310), Vệ binh thành môn(1665,3313)"
+    },
+    {
+      "name": "CrawlSetCoverHub22",
+      "type": "crawl_region_npcs",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "maxRadiusTiles": 26,
+      "maxBranches": 1,
+      "excludeNpcNames": [
+        "Xa phu",
+        "Thuyền Phu",
+        "Thuyền phu Giáp",
+        "Thuyền phu Bính",
+        "Ngư dân"
+      ]
+    },
+    {
+      "name": "TeleportUnlockedNpc01_1511_2744",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1510,
+      "tileY": 2744
+    },
+    {
+      "name": "InteractUnlockedNpc01_1511_2744",
+      "type": "interact_npc",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1511,
+      "tileY": 2744,
+      "npcName": "Thuyền phu Giáp",
+      "maxRadiusTiles": 8,
+      "notes": "Lv 80 unlocked dialog verification for 'Thuyền phu Giáp' (\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-码头船夫对话.lua)."
+    },
+    {
+      "name": "CloseUnlockedNpc01",
+      "type": "close_dialog",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy"
+    },
+    {
+      "name": "TeleportUnlockedNpc02_1557_2756",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1558,
+      "tileY": 2756
+    },
+    {
+      "name": "InteractUnlockedNpc02_1557_2756",
+      "type": "interact_npc",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1557,
+      "tileY": 2756,
+      "npcName": "Thuyền phu Bính",
+      "maxRadiusTiles": 8,
+      "notes": "Lv 80 unlocked dialog verification for 'Thuyền phu Bính' (\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-码头船夫对话.lua)."
+    },
+    {
+      "name": "CloseUnlockedNpc02",
+      "type": "close_dialog",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy"
+    },
+    {
+      "name": "TeleportUnlockedNpc03_1619_3090",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1618,
+      "tileY": 3090
+    },
+    {
+      "name": "InteractUnlockedNpc03_1619_3090",
+      "type": "interact_npc",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1619,
+      "tileY": 3090,
+      "npcName": "Dã Tẩu",
+      "maxRadiusTiles": 8,
+      "notes": "Lv 80 unlocked dialog verification for 'Dã Tẩu' (\\script\\Global\\seasonnpc.lua)."
+    },
+    {
+      "name": "CloseUnlockedNpc03",
+      "type": "close_dialog",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy"
+    },
+    {
+      "name": "TeleportUnlockedNpc04_1559_3106",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1558,
+      "tileY": 3106
+    },
+    {
+      "name": "InteractUnlockedNpc04_1559_3106",
+      "type": "interact_npc",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1559,
+      "tileY": 3106,
+      "npcName": "Xa phu",
+      "maxRadiusTiles": 8,
+      "notes": "Lv 80 unlocked dialog verification for 'Xa phu' (\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-驿站车夫对话.lua)."
+    },
+    {
+      "name": "CloseUnlockedNpc04",
+      "type": "close_dialog",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy"
+    },
+    {
+      "name": "TeleportUnlockedNpc05_1646_3164",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1646,
+      "tileY": 3163
+    },
+    {
+      "name": "InteractUnlockedNpc05_1646_3164",
+      "type": "interact_npc",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1646,
+      "tileY": 3164,
+      "npcName": "Xa phu",
+      "maxRadiusTiles": 8,
+      "notes": "Lv 80 unlocked dialog verification for 'Xa phu' (\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-驿站车夫对话.lua)."
+    },
+    {
+      "name": "CloseUnlockedNpc05",
+      "type": "close_dialog",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy"
+    },
+    {
+      "name": "TeleportUnlockedNpc06_1518_3229",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1517,
+      "tileY": 3229
+    },
+    {
+      "name": "InteractUnlockedNpc06_1518_3229",
+      "type": "interact_npc",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1518,
+      "tileY": 3229,
+      "npcName": "Xa phu",
+      "maxRadiusTiles": 8,
+      "notes": "Lv 80 unlocked dialog verification for 'Xa phu' (\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-驿站车夫对话.lua)."
+    },
+    {
+      "name": "CloseUnlockedNpc06",
+      "type": "close_dialog",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy"
+    },
+    {
+      "name": "TeleportUnlockedNpc07_1653_3279",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1652,
+      "tileY": 3279
+    },
+    {
+      "name": "InteractUnlockedNpc07_1653_3279",
+      "type": "interact_npc",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1653,
+      "tileY": 3279,
+      "npcName": "Xa phu",
+      "maxRadiusTiles": 8,
+      "notes": "Lv 80 unlocked dialog verification for 'Xa phu' (\\script\\西北南区\\凤翔\\职能npc\\西北南区-凤翔府-驿站车夫对话.lua)."
+    },
+    {
+      "name": "CloseUnlockedNpc07",
+      "type": "close_dialog",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy"
+    },
+    {
+      "name": "TeleportCityGrocerShop_1559_3205",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1559,
+      "tileY": 3206
+    },
+    {
+      "name": "OpenCityGrocerForRealPurchase",
+      "type": "interact_npc",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1559,
+      "tileY": 3205,
+      "npcName": "Chủ tiệm tạp hóa",
+      "maxRadiusTiles": 8,
+      "notes": "store_sel_extend() -> optionIndex=2 ('Giao dịch/yes') -> Sale(20)."
+    },
+    {
+      "name": "SelectCityGrocerTradeOption2",
+      "type": "select_dialog",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "optionIndex": 2
+    },
+    {
+      "name": "BuyFirstItemFromCityGrocer",
+      "type": "buy_shop_item",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "value": 0,
+      "notes": "Real C2S 0x5D shop item purchase from Sale(20)."
+    },
+    {
+      "name": "CloseCityGrocerAfterBuy",
+      "type": "close_dialog",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy"
+    },
+    {
+      "name": "TeleportStorageBoxMoneyWire_1571_3117",
+      "type": "gm_teleport",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1571,
+      "tileY": 3118
+    },
+    {
+      "name": "OpenStorageBoxForMoneyWire",
+      "type": "click_object",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "mapId": 1,
+      "tileX": 1571,
+      "tileY": 3117,
+      "dataId": 1,
+      "maxRadiusTiles": 8
+    },
+    {
+      "name": "Deposit500SilverToStorageBox",
+      "type": "store_money",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "optionIndex": 0,
+      "value": 500,
+      "notes": "Real C2S 0x73 repository deposit of 500 silver."
+    },
+    {
+      "name": "Withdraw500SilverFromStorageBox",
+      "type": "store_money",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy",
+      "optionIndex": 1,
+      "value": 500,
+      "notes": "Real C2S 0x73 repository withdrawal of 500 silver."
+    },
+    {
+      "name": "CloseStorageBoxAfterMoneyWire",
+      "type": "close_dialog",
+      "region": "Stage 3 - Lv80 Set-Cover 3x3 AOI & Real Economy"
+    },
+    {
+      "name": "TeleportCasinoBoss_1593_3143",
+      "type": "gm_teleport",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "mapId": 1,
+      "tileX": 1592,
+      "tileY": 3143
+    },
+    {
+      "name": "InteractCasinoBoss",
+      "type": "interact_npc",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "mapId": 1,
+      "tileX": 1593,
+      "tileY": 3143,
+      "npcName": "Chủ sòng bạc",
+      "maxRadiusTiles": 8
+    },
+    {
+      "name": "SelectCasinoDiceBet",
+      "type": "select_dialog",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "optionIndex": 0
+    },
+    {
+      "name": "SubmitCasinoDiceAmount10",
+      "type": "input_number",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "value": 10,
+      "notes": "Exercises 0x82 AskClientForNumber via dicegame.lua."
+    },
+    {
+      "name": "CloseCasinoDialog",
+      "type": "close_dialog",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat"
+    },
+    {
+      "name": "TeleportSkill400Beggar_1583_3056",
+      "type": "gm_teleport",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "mapId": 1,
+      "tileX": 1582,
+      "tileY": 3056
+    },
+    {
+      "name": "InteractSkill400BeggarAlms",
+      "type": "interact_npc",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "mapId": 1,
+      "tileX": 1583,
+      "tileY": 3056,
+      "npcName": "Ăn mày",
+      "maxRadiusTiles": 8,
+      "notes": "汴京_乞丐.lua alms donation toward Skill 400 Kiếp Phú Tế Bần (Task 16)."
+    },
+    {
+      "name": "SelectDonateAlmsToBeggar",
+      "type": "select_dialog",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "optionIndex": 0
+    },
+    {
+      "name": "CloseSkill400Beggar",
+      "type": "close_dialog",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat"
+    },
+    {
+      "name": "PrimeZhengpaiTask1050",
+      "type": "gm_set_task",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "taskId": 1050,
+      "value": 20
+    },
+    {
+      "name": "TeleportSamHung_1536_3213",
+      "type": "gm_teleport",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "mapId": 1,
+      "tileX": 1535,
+      "tileY": 3213
+    },
+    {
+      "name": "InteractSamHung",
+      "type": "interact_npc",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "mapId": 1,
+      "tileX": 1536,
+      "tileY": 3213,
+      "npcName": "Sầm Hùng",
+      "maxRadiusTiles": 8
+    },
+    {
+      "name": "CloseSamHung",
+      "type": "close_dialog",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat"
+    },
+    {
+      "name": "TeleportPhanNhuLong_1764_3052",
+      "type": "gm_teleport",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "mapId": 1,
+      "tileX": 1763,
+      "tileY": 3052
+    },
+    {
+      "name": "InteractPhanNhuLong",
+      "type": "interact_npc",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "mapId": 1,
+      "tileX": 1764,
+      "tileY": 3052,
+      "npcName": "Phan Như Long",
+      "maxRadiusTiles": 8
+    },
+    {
+      "name": "ClosePhanNhuLong",
+      "type": "close_dialog",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat"
+    },
+    {
+      "name": "TeleportNgaoVanTong_1587_3303",
+      "type": "gm_teleport",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "mapId": 1,
+      "tileX": 1586,
+      "tileY": 3303
+    },
+    {
+      "name": "InteractNgaoVanTong",
+      "type": "interact_npc",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat",
+      "mapId": 1,
+      "tileX": 1587,
+      "tileY": 3303,
+      "npcName": "Ngạo Vân Tông",
+      "maxRadiusTiles": 8
+    },
+    {
+      "name": "CloseNgaoVanTong",
+      "type": "close_dialog",
+      "region": "Stage 4 - City Quests, Specialty Systems & Combat"
+    },
+    {
+      "name": "TeleportPortal01_752353516",
+      "type": "gm_teleport",
+      "region": "Stage 5 - All Cross-Map Portals Unlocked",
+      "mapId": 1,
+      "tileX": 1811,
+      "tileY": 3611,
+      "resetDrift": false
+    },
+    {
+      "name": "EnableFightBeforePortal01_752353516",
+      "type": "gm_set_fight_mode",
+      "region": "Stage 5 - All Cross-Map Portals Unlocked",
+      "value": 1
+    },
+    {
+      "name": "StepPortal01ToMap99_752353516",
+      "type": "step_trap",
+      "region": "Stage 5 - All Cross-Map Portals Unlocked",
+      "mapId": 1,
+      "trapId": 752353516,
+      "expectedMapId": 99,
+      "expectedFightMode": 1,
+      "notes": "\\script\\西北南区\\凤翔\\连接trap\\凤翔to永乐镇.lua -> Map 99"
+    },
+    {
+      "name": "TeleportPortal02_1513380131",
+      "type": "gm_teleport",
+      "region": "Stage 5 - All Cross-Map Portals Unlocked",
+      "mapId": 1,
+      "tileX": 1915,
+      "tileY": 3228,
+      "resetDrift": true
+    },
+    {
+      "name": "EnableFightBeforePortal02_1513380131",
+      "type": "gm_set_fight_mode",
+      "region": "Stage 5 - All Cross-Map Portals Unlocked",
+      "value": 1
+    },
+    {
+      "name": "StepPortal02ToMap7_1513380131",
+      "type": "step_trap",
+      "region": "Stage 5 - All Cross-Map Portals Unlocked",
+      "mapId": 1,
+      "trapId": 1513380131,
+      "expectedMapId": 7,
+      "expectedFightMode": 1,
+      "notes": "\\script\\西北南区\\凤翔\\连接trap\\凤翔to秦陵.lua -> Map 7"
+    },
+    {
+      "name": "TeleportPortal03_2229073517",
+      "type": "gm_teleport",
+      "region": "Stage 5 - All Cross-Map Portals Unlocked",
+      "mapId": 1,
+      "tileX": 1208,
+      "tileY": 3398,
+      "resetDrift": true
+    },
+    {
+      "name": "EnableFightBeforePortal03_2229073517",
+      "type": "gm_set_fight_mode",
+      "region": "Stage 5 - All Cross-Map Portals Unlocked",
+      "value": 1
+    },
+    {
+      "name": "StepPortal03ToMap3_2229073517",
+      "type": "step_trap",
+      "region": "Stage 5 - All Cross-Map Portals Unlocked",
+      "mapId": 1,
+      "trapId": 2229073517,
+      "expectedMapId": 3,
+      "expectedFightMode": 1,
+      "notes": "\\script\\西北南区\\凤翔\\连接trap\\凤翔to剑阁西北.lua -> Map 3"
+    },
+    {
+      "name": "ReturnFinalCityCenterMap1",
+      "type": "gm_teleport",
+      "region": "Stage 5 - All Cross-Map Portals Unlocked",
+      "mapId": 1,
+      "tileX": 1596,
+      "tileY": 3206,
+      "resetDrift": true
+    }
+  ]
+}

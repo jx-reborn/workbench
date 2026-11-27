@@ -10,6 +10,19 @@ namespace JXReborn.WireParityProxy.Tests.Scenarios;
 
 public sealed class WireParityScenarioAndPathfinderTests
 {
+    static WireParityScenarioAndPathfinderTests()
+    {
+        if (Environment.GetEnvironmentVariable("JXREBORN_SERVER_ROOT") is { Length: > 0 } serverRoot)
+        {
+            string candidateWorkbench = Path.GetFullPath(Path.Combine(serverRoot, "..", "workbench"));
+            if (Directory.Exists(candidateWorkbench) &&
+                !Directory.GetCurrentDirectory().StartsWith(candidateWorkbench, StringComparison.OrdinalIgnoreCase))
+            {
+                Directory.SetCurrentDirectory(candidateWorkbench);
+            }
+        }
+    }
+
     [Fact]
     public void WireParityScenario_JsonRoundTrip_ShouldPreserveGroundTruthStepFields()
     {
@@ -163,16 +176,22 @@ public sealed class WireParityScenarioAndPathfinderTests
 
         foreach ((string fileName, ushort expectedMapId, int minSteps) in new (string, ushort, int)[]
         {
+            ("001_phuong-tuong.scenario.json", 1, 150),
+            ("011_thanh-do.scenario.json", 11, 180),
             ("020_giang-tan-thon.scenario.json", 20, 40),
+            ("037_bien-kinh.scenario.json", 37, 180),
             ("053_ba-lang-huyen.scenario.json", 53, 25),
             ("054_nam-nhac-tran.scenario.json", 54, 40),
-            ("078_tuong-duong.scenario.json", 78, 40),
+            ("078_tuong-duong.scenario.json", 78, 200),
+            ("080_duong-chau.scenario.json", 80, 150),
             ("099_vinh-lac-tran.scenario.json", 99, 40),
             ("100_chu-tien-tran.scenario.json", 100, 40),
             ("101_dao-huong-thon.scenario.json", 101, 40),
             ("121_long-mon-tran.scenario.json", 121, 40),
             ("153_thach-co-tran.scenario.json", 153, 40),
-            ("174_long-tuyen-thon.scenario.json", 174, 40)
+            ("162_dai-ly.scenario.json", 162, 150),
+            ("174_long-tuyen-thon.scenario.json", 174, 40),
+            ("176_lam-an.scenario.json", 176, 170)
         })
         {
             string fullPath = Path.Combine(mapsScenarioDir, fileName);
@@ -590,5 +609,68 @@ public sealed class WireParityScenarioAndPathfinderTests
         Assert.Equal(8, counts.GetProperty("trapsCovered").GetInt32());
         Assert.Equal(3, counts.GetProperty("scriptedMonsterGroupsTotal").GetInt32());
         Assert.Equal(3, counts.GetProperty("scriptedMonsterGroupsCovered").GetInt32());
+    }
+
+    [Theory]
+    [InlineData("001_phuong-tuong", 1, 76, 15, 7, 0)]
+    [InlineData("011_thanh-do", 11, 84, 24, 11, 1)]
+    [InlineData("037_bien-kinh", 37, 81, 14, 10, 0)]
+    [InlineData("078_tuong-duong", 78, 94, 25, 9, 0)]
+    [InlineData("080_duong-chau", 80, 105, 11, 7, 0)]
+    [InlineData("162_dai-ly", 162, 84, 13, 8, 0)]
+    [InlineData("176_lam-an", 176, 126, 6, 7, 0)]
+    public void BuiltInMajorCitySurveyScenarios_WhenAuditedStrictlyAgainstLegacyGroundTruth_ShouldPassWith100PercentCoverage(
+        string slug,
+        int expectedMapId,
+        int expectedDialogNpcs,
+        int expectedObjects,
+        int expectedTraps,
+        int expectedScriptedMonsters)
+    {
+        string mapsScenarioDir = FindScenarioMapsDirectory();
+        string scenarioPath = Path.Combine(mapsScenarioDir, $"{slug}.scenario.json");
+        string walkthroughPath = Path.Combine(mapsScenarioDir, $"{slug}.walkthrough.md");
+        Assert.True(File.Exists(scenarioPath), $"Missing scenario file: {scenarioPath}");
+        Assert.True(File.Exists(walkthroughPath), $"Missing synchronized walkthrough file: {walkthroughPath}");
+
+        DirectoryInfo? workbenchRoot = new(mapsScenarioDir);
+        while (workbenchRoot is not null && !File.Exists(Path.Combine(workbenchRoot.FullName, ".agents", "skills", "khao-sat-ban-do", "scripts", "audit_map_scenario.py")))
+        {
+            workbenchRoot = workbenchRoot.Parent;
+        }
+
+        Assert.NotNull(workbenchRoot);
+        string auditScript = Path.Combine(workbenchRoot.FullName, ".agents", "skills", "khao-sat-ban-do", "scripts", "audit_map_scenario.py");
+
+        var psi = new ProcessStartInfo("python", $"\"{auditScript}\" audit --scenario \"{scenarioPath}\" --strict --json")
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+        using Process proc = Process.Start(psi)!;
+        string stdout = proc.StandardOutput.ReadToEnd();
+        string stderr = proc.StandardError.ReadToEnd();
+        proc.WaitForExit();
+
+        Assert.False(string.IsNullOrWhiteSpace(stdout), $"Auditor produced empty output for '{slug}'. STDERR:\n{stderr}");
+        using JsonDocument doc = JsonDocument.Parse(stdout);
+        JsonElement root = doc.RootElement;
+
+        Assert.True(
+            proc.ExitCode == 0 && root.GetProperty("passed").GetBoolean(),
+            $"Major city scenario '{slug}' failed strict 100% Ground-Truth coverage audit:\n{stdout}\n{stderr}");
+        Assert.Equal(expectedMapId, root.GetProperty("mapId").GetInt32());
+
+        JsonElement counts = root.GetProperty("counts");
+        Assert.Equal(expectedDialogNpcs, counts.GetProperty("dialogNpcsTotal").GetInt32());
+        Assert.Equal(expectedDialogNpcs, counts.GetProperty("dialogNpcsCovered").GetInt32());
+        Assert.Equal(expectedObjects, counts.GetProperty("objectsTotal").GetInt32());
+        Assert.Equal(expectedObjects, counts.GetProperty("objectsCovered").GetInt32());
+        Assert.Equal(expectedTraps, counts.GetProperty("trapsTotal").GetInt32());
+        Assert.Equal(expectedTraps, counts.GetProperty("trapsCovered").GetInt32());
+        Assert.Equal(expectedScriptedMonsters, counts.GetProperty("scriptedMonsterGroupsTotal").GetInt32());
+        Assert.Equal(expectedScriptedMonsters, counts.GetProperty("scriptedMonsterGroupsCovered").GetInt32());
     }
 }
