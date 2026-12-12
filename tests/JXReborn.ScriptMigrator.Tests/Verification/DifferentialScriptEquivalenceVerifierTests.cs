@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using JXReborn.Primitives.Encodings;
 using JXReborn.ScriptMigrator.Analyzers;
 using JXReborn.ScriptMigrator.Models;
 using JXReborn.ScriptMigrator.Tests.Fixtures;
@@ -87,5 +88,22 @@ public sealed class DifferentialScriptEquivalenceVerifierTests
         Assert.True(wanTotal >= 2);
         Assert.Equal(wanTotal, wanMatched);
         Assert.Empty(wanMismatches);
+    }
+
+    [Fact]
+    public void Tcvn3Encoding_WhenEncodingControlEllipsisAndUnicodeEllipsisOnGengLaoTouLine_ShouldProduceIdenticalWireBytes()
+    {
+        const string controlRangeLine = "Su hào vừa non vừa xanh đây! Nhấm rượu, dùng cơm\u0085vừa ngon vừa rẻ đây!";
+        const string unicodeEllipsisLine = "Su hào vừa non vừa xanh đây! Nhấm rượu, dùng cơm\u2026vừa ngon vừa rẻ đây!";
+
+        Assert.Equal(new byte[] { 0x85 }, Tcvn3Encoding.EncodeBytes("\u0085"));
+        Assert.Equal(new byte[] { 0x85 }, Tcvn3Encoding.EncodeBytes("\u2026"));
+
+        byte[] controlBytes = Tcvn3Encoding.EncodeBytes(controlRangeLine);
+        byte[] unicodeBytes = Tcvn3Encoding.EncodeBytes(unicodeEllipsisLine);
+
+        Assert.NotEmpty(controlBytes);
+        Assert.Contains((byte)0x85, controlBytes);
+        Assert.Equal(unicodeBytes, controlBytes);
     }
 }

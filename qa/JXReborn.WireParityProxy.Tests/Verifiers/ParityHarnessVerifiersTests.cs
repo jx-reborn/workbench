@@ -40,7 +40,34 @@ public sealed class ParityHarnessVerifiersTests
             JsonElement engine = domains.GetProperty("engine_mechanics");
             Assert.True(engine.GetArrayLength() >= 50);
 
-            // Map 078 has 6,161 CriticalFindings in baseline report -> verify-and-lock MUST reject!
+            // Gate 4 negative proof: passing a Map 078 report with non-zero CriticalFindings -> verify-and-lock MUST reject!
+            string map78ScenarioPath = Path.Combine(
+                root,
+                "workbench",
+                "qa",
+                "JXReborn.WireParityProxy",
+                "Scenarios",
+                "Maps",
+                "078_tuong-duong.scenario.json");
+            using JsonDocument map78ScenarioDoc = JsonDocument.Parse(File.ReadAllText(map78ScenarioPath));
+            int map78StepCount = map78ScenarioDoc.RootElement.GetProperty("steps").GetArrayLength();
+            Assert.True(map78StepCount > 0);
+
+            string incompleteReportFile = Path.Combine(tempDir, "map078_incomplete_report.json");
+            File.WriteAllText(
+                incompleteReportFile,
+                JsonSerializer.Serialize(new
+                {
+                    TargetMapId = 78,
+                    TotalSteps = map78StepCount,
+                    PassedSteps = map78StepCount,
+                    StepFailures = 0,
+                    ProtocolViolations = 0,
+                    CriticalFindings = 6161,
+                    WarningFindings = 0,
+                }),
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+
             (int lock78Code, string lock78Out) = RunPython(
                 script,
                 "--ledger",
@@ -50,6 +77,8 @@ public sealed class ParityHarnessVerifiersTests
                 "maps_world",
                 "--id",
                 "map_078",
+                "--scenario-report",
+                incompleteReportFile,
                 "--test-project",
                 "workbench/qa/JXReborn.WireParityProxy.Tests/JXReborn.WireParityProxy.Tests.csproj");
             Assert.NotEqual(0, lock78Code);

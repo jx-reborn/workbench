@@ -11,6 +11,7 @@ using JXReborn.LegacyImporter.Sources;
 using JXReborn.Packs.TieuDaoTu.Hosting;
 using JXReborn.Packs.TieuDaoTu.Scripts.Dialogs;
 using JXReborn.Packs.TieuDaoTu.Scripts.Generated;
+using JXReborn.Primitives.Encodings;
 using JXReborn.Scripts.Dialogs;
 using JXReborn.ScriptMigrator.Ast;
 using JXReborn.ScriptMigrator.Generators;
@@ -32,6 +33,10 @@ public sealed class DifferentialScriptEquivalenceVerifier
 
     private static readonly MethodInfo? ClockScopeMethod =
         typeof(GeneratedLuaRuntime).GetMethod("UseDeterministicClock", BindingFlags.Public | BindingFlags.Static, [typeof(DateTime)]);
+
+    private static readonly bool Tcvn3MapsEllipsisAliasTo0x85 =
+        Tcvn3Encoding.EncodeBytes("\u0085") is [0x85] &&
+        Tcvn3Encoding.EncodeBytes("\u2026") is [0x85];
 
     public async Task<EquivalenceAuditReport> VerifyPackAsync(
         ScriptInventoryManifest manifest,
@@ -134,8 +139,8 @@ public sealed class DifferentialScriptEquivalenceVerifier
                     ScriptEffectTrace luaTrace = luaOracle.Execute(entry.CanonicalScriptPath, kind, vec);
                     ScriptEffectTrace csTrace = await ExecuteCSharpInstanceAsync(instance, kind, utf8Path, vec, itemIndex, cancellationToken);
 
-                    string expectedStr = luaTrace.ToCanonicalString();
-                    string actualStr = csTrace.ToCanonicalString();
+                    string expectedStr = NormalizeTcvn3WireEquivalentText(luaTrace.ToCanonicalString());
+                    string actualStr = NormalizeTcvn3WireEquivalentText(csTrace.ToCanonicalString());
                     if (string.Equals(expectedStr, actualStr, StringComparison.Ordinal))
                     {
                         matchedVectors++;
@@ -219,8 +224,8 @@ public sealed class DifferentialScriptEquivalenceVerifier
                         ScriptEffectTrace luaTrace = luaOracle.Execute(entry.CanonicalScriptPath, GeneratedScriptKind.Npc, ambientVec);
                         ScriptEffectTrace csTrace = await ExecuteCSharpInstanceAsync(ambientScript, GeneratedScriptKind.Npc, utf8Path, ambientVec, itemIndex, cancellationToken);
 
-                        string expectedStr = luaTrace.ToCanonicalString();
-                        string actualStr = csTrace.ToCanonicalString();
+                        string expectedStr = NormalizeTcvn3WireEquivalentText(luaTrace.ToCanonicalString());
+                        string actualStr = NormalizeTcvn3WireEquivalentText(csTrace.ToCanonicalString());
                         if (string.Equals(expectedStr, actualStr, StringComparison.Ordinal))
                         {
                             matchedVectors++;
@@ -358,8 +363,8 @@ public sealed class DifferentialScriptEquivalenceVerifier
             ScriptEffectTrace luaTrace = luaOracle.Execute(entry.CanonicalScriptPath, kind, vec);
             ScriptEffectTrace csTrace = await ExecuteCSharpInstanceAsync(matchedInstance, kind, targetUtf8, vec, itemIndex, cancellationToken);
 
-            string expectedStr = luaTrace.ToCanonicalString();
-            string actualStr = csTrace.ToCanonicalString();
+            string expectedStr = NormalizeTcvn3WireEquivalentText(luaTrace.ToCanonicalString());
+            string actualStr = NormalizeTcvn3WireEquivalentText(csTrace.ToCanonicalString());
             if (string.Equals(expectedStr, actualStr, StringComparison.Ordinal))
             {
                 matched++;
@@ -416,8 +421,8 @@ public sealed class DifferentialScriptEquivalenceVerifier
             ScriptEffectTrace luaTrace = luaOracle.Execute(relKey, GeneratedScriptKind.Npc, vec);
             ScriptEffectTrace csTrace = await ExecuteCSharpInstanceAsync(csharpScript, GeneratedScriptKind.Npc, utf8ScriptPath, vec, itemIndex: null, cancellationToken);
 
-            string expectedStr = luaTrace.ToCanonicalString();
-            string actualStr = csTrace.ToCanonicalString();
+            string expectedStr = NormalizeTcvn3WireEquivalentText(luaTrace.ToCanonicalString());
+            string actualStr = NormalizeTcvn3WireEquivalentText(csTrace.ToCanonicalString());
             if (!string.Equals(expectedStr, actualStr, StringComparison.Ordinal))
             {
                 return new EquivalenceMismatchRecord(
@@ -558,4 +563,9 @@ public sealed class DifferentialScriptEquivalenceVerifier
 
         return "\\" + normalized;
     }
+
+    private static string NormalizeTcvn3WireEquivalentText(string trace) =>
+        Tcvn3MapsEllipsisAliasTo0x85 && trace.Contains('\u0085', StringComparison.Ordinal)
+            ? trace.Replace('\u0085', '\u2026')
+            : trace;
 }

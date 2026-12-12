@@ -77,7 +77,7 @@ Tài liệu đặc tả khảo sát đầu-cuối đồng bộ 1-1 với kịch 
 
 ---
 
-## 6. `Open Gaps` & Trạng thái Kiểm toán Tĩnh
+## 6. Kết quả Kiểm toán Tĩnh & Đối Chiếu Sống `T=0` (`Zero-Drift Locked`)
 
 - **Kiểm toán tĩnh (`audit_map_scenario.py audit --strict`)**: **`[PASS]` 100%**
   - `TotalSteps`: **237 bước**
@@ -86,4 +86,10 @@ Tài liệu đặc tả khảo sát đầu-cuối đồng bộ 1-1 với kịch 
   - `Traps`: **9/9 (`100%`)**
   - `ScriptedMonsterGroups`: **0/0 (`100%`)**
   - `Terrain / Sequence / State & Economy Branch Gaps`: **`0`**
-- **Khóa kiểm thử tự động**: Đã đăng ký vào `WireParityScenarioAndPathfinderTests.cs` (kiểm chứng đồng thời tính hợp lệ địa hình `Region_S` + `Region_C` + `TrapGrid` và cổng `audit_map_scenario.py --strict`).
+- **Đối chiếu sống `T=0` (`WireParityProxy` Dual-Run `wf-iter-13` — `legacy-linux` `v1` vs `reborn-server`)**: **`[PASS]` `Zero-Drift Locked`**
+  - `PassedSteps`: **`237 / 237` (`100%`)**
+  - `StepFailures`: **`0`**
+  - `ProtocolViolations`: **`0`**
+  - `CriticalFindings`: **`0`** (hội tụ từ `6.161 -> 0` qua 33 cụm đối chứng Ground Truth `C01..C33`, khóa kiểm thử bất biến trong `Map078XiangyangConvergenceParityTests.cs` và `TownPortalDisabledFlagTransitionIntegrationTests.cs`)
+  - `WarningFindings`: `372` (nhiễu bất đồng bộ AOI/PRNG hợp lệ trong pool đã xác minh)
+- **Khóa kiểm thử tự động**: Đã đăng ký vào `WireParityScenarioAndPathfinderTests.cs` (kiểm chứng đồng thời tính hợp lệ địa hình `Region_S` + `Region_C` + `TrapGrid` và cổng `audit_map_scenario.py --strict`) và khóa sổ cơ học `maps_world::map_078 -> zero_drift_locked` trong `parity_master_ledger.json`.

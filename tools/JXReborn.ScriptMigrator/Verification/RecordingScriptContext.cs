@@ -338,8 +338,10 @@ public sealed class RecordingScriptContext :
         _pendingNumberInput = (minValue, maxValue, onSubmitted);
     }
 
-    public void AskClientForString(string titleUtf8, int minLength, int maxLength, Func<IScriptDialogContext, string, ValueTask> onSubmitted) =>
-        Trace.Events.Add($"ASK_STR(\"{ScriptEffectTrace.EscapeEventText(titleUtf8)}\",{minLength},{maxLength})");
+    public void AskClientForString(string titleUtf8, int minLength, int maxLength, Func<IScriptDialogContext, string, ValueTask> onSubmitted, string defaultTextUtf8 = "") =>
+        Trace.Events.Add(string.IsNullOrEmpty(defaultTextUtf8)
+            ? $"ASK_STR(\"{ScriptEffectTrace.EscapeEventText(titleUtf8)}\",{minLength},{maxLength})"
+            : $"ASK_STR(\"{ScriptEffectTrace.EscapeEventText(titleUtf8)}\",{minLength},{maxLength},\"{ScriptEffectTrace.EscapeEventText(defaultTextUtf8)}\")");
 
     public void GiveItemUI(string titleUtf8, string descriptionUtf8, Func<IScriptDialogContext, IReadOnlyList<SubmittedUiItem>, ValueTask> onSubmitted) =>
         Trace.Events.Add($"GIVE_UI(\"{ScriptEffectTrace.EscapeEventText(titleUtf8)}\")");
@@ -668,6 +670,8 @@ public sealed class RecordingScriptContext :
     public byte RankId => Trace.FinalRankId;
 
     public void SetRank(byte rankId) => Trace.FinalRankId = rankId;
+
+    public void KickOutSelf() => Trace.Events.Add("KICK_OUT_SELF");
 
     public void SetRevivalPoint(ushort revivalMapId, int revivalPointId)
     {

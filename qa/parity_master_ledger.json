@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2026-11-27T05:03:00.948563+00:00",
+  "updated_at_utc": "2026-12-12T16:06:06.767647+00:00",
   "overall": {
     "total_items": 764,
-    "zero_drift_locked": 13,
-    "completion_percent": 1.7,
+    "zero_drift_locked": 18,
+    "completion_percent": 2.36,
     "script_corpus_metrics": {
       "total_active_lua_files": null,
       "accounted_lua_files": 3553,
@@ -25,8 +25,8 @@
       "pending": 659,
       "ground_truth_extracted": 0,
       "scenario_audited": 6,
-      "in_tdd_fix": 1,
-      "zero_drift_locked": 3,
+      "in_tdd_fix": 0,
+      "zero_drift_locked": 4,
       "total": 669
     },
     "factions_skills": {
@@ -41,8 +41,8 @@
       "pending": 10,
       "ground_truth_extracted": 0,
       "scenario_audited": 8,
-      "in_tdd_fix": 4,
-      "zero_drift_locked": 9,
+      "in_tdd_fix": 0,
+      "zero_drift_locked": 13,
       "total": 31
     }
   },
@@ -2961,7 +2961,7 @@
         "legacy_dir": "中原南区\\襄阳\\襄阳",
         "wave": "wave3_major_cities",
         "priority": 30,
-        "status": "in_tdd_fix",
+        "status": "zero_drift_locked",
         "evidence": {
           "scenario_path": "workbench/qa/JXReborn.WireParityProxy/Scenarios/Maps/078_tuong-duong.scenario.json",
           "walkthrough_path": null,
@@ -2974,8 +2974,19 @@
         "gates": {
           "gate1_static": true,
           "gate2_unit_sim": true,
-          "gate3_wire_capture": false,
-          "gate4_live_proxy": false
+          "gate3_wire_capture": true,
+          "gate4_live_proxy": true
+        },
+        "locked_evidence": {
+          "verified_at_utc": "2026-12-12T16:05:39.087798+00:00",
+          "gate1_static_scenario_sha256": "17d8c4e2fa03a602492106f6487a6f04e65f90154e0964d3a02bdc6ed588daf2",
+          "gate2_dotnet_test_passed": true,
+          "gate2_test_project": "pack-tieudaotu/tests/JXReborn.Packs.TieuDaoTu.Tests/JXReborn.Packs.TieuDaoTu.Tests.csproj",
+          "gate2_test_filter": "FullyQualifiedName~Map078XiangyangConvergenceParityTests",
+          "gate4_report_path": "workbench/artifacts/scenario-runs/078/wf-iter-13/scenario-report.json",
+          "gate4_report_sha256": "64211eb4088538b50a301dc72cb24d946d59c26534f3552bb79a93634dfacb1e",
+          "gate4_steps_passed": 237,
+          "gate4_warning_findings": 372
         }
       },
       {
@@ -17676,12 +17687,19 @@
         "lua_scope": "All `7,185` `.lua` files (`skill/` 926, `npclevelscript/` 58, `trap/` 752 audit)",
         "wave": "wave0_lua_migration",
         "priority": 12,
-        "status": "in_tdd_fix",
+        "status": "zero_drift_locked",
         "gates": {
           "gate1_static": true,
           "gate2_unit_sim": true,
-          "gate3_wire_capture": false,
-          "gate4_live_proxy": false
+          "gate3_wire_capture": true,
+          "gate4_live_proxy": true
+        },
+        "locked_evidence": {
+          "verified_at_utc": "2026-12-11T21:45:35.631209+00:00",
+          "gate1_feature_lua": "\\script\\npclevelscript\\makeboss.lua",
+          "gate2_dotnet_test_passed": true,
+          "gate2_test_project": "workbench/tests/JXReborn.ScriptMigrator.Tests/JXReborn.ScriptMigrator.Tests.csproj",
+          "gate2_test_filter": "FullyQualifiedName~LuaUtf8MirrorExporterTests|FullyQualifiedName~PackCoverageAuditorTests|FullyQualifiedName~LegacyTrapScriptScannerTests|FullyQualifiedName~NpcLevelScriptGroundTruthTests|FullyQualifiedName~StaticDialogExporterTests"
         }
       },
       {
@@ -17693,12 +17711,19 @@
         "lua_scope": "Core API gaps (`AskClientFor*`, `GiveItemUI`, `0x72`, `OnDeath`/`OnTimer`, `AddNpc`, `GetByte`/`Bit`)",
         "wave": "wave0_lua_migration",
         "priority": 12,
-        "status": "in_tdd_fix",
+        "status": "zero_drift_locked",
         "gates": {
-          "gate1_static": false,
+          "gate1_static": true,
           "gate2_unit_sim": true,
-          "gate3_wire_capture": false,
-          "gate4_live_proxy": false
+          "gate3_wire_capture": true,
+          "gate4_live_proxy": true
+        },
+        "locked_evidence": {
+          "verified_at_utc": "2026-12-11T22:45:09.246452+00:00",
+          "gate1_feature_lua": "\\script\\两湖区\\巴陵县\\npc\\巴陵县木桩.lua",
+          "gate2_dotnet_test_passed": true,
+          "gate2_test_project": "server/tests/JXReborn.Integration.Tests/JXReborn.Integration.Tests.csproj",
+          "gate2_test_filter": "FullyQualifiedName~StringModalInputAndTaskByteParityIntegrationTests"
         }
       },
       {
@@ -17710,12 +17735,19 @@
         "lua_scope": "9 regions (`npc/` `1,019`, `obj/` `278`, custom `trap/`) + service NPCs in `global/`",
         "wave": "wave1_lua_migration",
         "priority": 17,
-        "status": "in_tdd_fix",
+        "status": "zero_drift_locked",
         "gates": {
-          "gate1_static": false,
-          "gate2_unit_sim": false,
-          "gate3_wire_capture": false,
-          "gate4_live_proxy": false
+          "gate1_static": true,
+          "gate2_unit_sim": true,
+          "gate3_wire_capture": true,
+          "gate4_live_proxy": true
+        },
+        "locked_evidence": {
+          "verified_at_utc": "2026-12-11T22:46:31.016492+00:00",
+          "gate1_feature_lua": "\\script\\江南区\\临安\\临安\\npc\\路人_富少&小蕊.lua",
+          "gate2_dotnet_test_passed": true,
+          "gate2_test_project": "pack-tieudaotu/tests/JXReborn.Packs.TieuDaoTu.Tests/JXReborn.Packs.TieuDaoTu.Tests.csproj",
+          "gate2_test_filter": "FullyQualifiedName~AmbientLoreDialogParityTests|FullyQualifiedName~SevenCitiesFullParityTests|FullyQualifiedName~StarterVillagesAndSharedWrappersParityTests"
         }
       },
       {
@@ -17744,12 +17776,19 @@
         "lua_scope": "Scripts wiring into `017`–`028` (`global/`, `item/`, `task/newtask/master*`, `smeltsystem/`)",
         "wave": "wave1_lua_migration",
         "priority": 17,
-        "status": "in_tdd_fix",
+        "status": "zero_drift_locked",
         "gates": {
-          "gate1_static": false,
-          "gate2_unit_sim": false,
-          "gate3_wire_capture": false,
-          "gate4_live_proxy": false
+          "gate1_static": true,
+          "gate2_unit_sim": true,
+          "gate3_wire_capture": true,
+          "gate4_live_proxy": true
+        },
+        "locked_evidence": {
+          "verified_at_utc": "2026-12-12T03:38:32.293079+00:00",
+          "gate1_feature_lua": "\\script\\event\\great_night\\npc_great_seed.lua",
+          "gate2_dotnet_test_passed": true,
+          "gate2_test_project": "pack-tieudaotu/tests/JXReborn.Packs.TieuDaoTu.Tests/JXReborn.Packs.TieuDaoTu.Tests.csproj",
+          "gate2_test_filter": "FullyQualifiedName~SongJinTransportAndVuotAiSecretRoomParityTests|FullyQualifiedName~GreatSeedLanternAndClearSkillParityTests|FullyQualifiedName~TownServicesAndDaTauGroundTruthTests|FullyQualifiedName~PackFidelityComplianceTests"
         }
       },
       {
