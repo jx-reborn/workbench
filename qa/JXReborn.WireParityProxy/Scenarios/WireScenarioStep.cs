@@ -33,4 +33,5 @@ public sealed record WireScenarioStep(
     [property: JsonPropertyName("expectedMapId")] int? ExpectedMapId = null,
     [property: JsonPropertyName("expectedFightMode")] int? ExpectedFightMode = null,
     [property: JsonPropertyName("excludeNpcNames")] IReadOnlyList<string>? ExcludeNpcNames = null,
+    [property: JsonPropertyName("resetVisitedCrawl")] bool? ResetVisitedCrawl = null,
     [property: JsonPropertyName("notes")] string? Notes = null);

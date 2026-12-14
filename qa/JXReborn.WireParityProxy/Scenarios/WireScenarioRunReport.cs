@@ -16,4 +16,7 @@ public sealed record WireScenarioRunReport(
     int WarningFindings,
     int ProtocolViolations,
     IReadOnlyList<WireScenarioStepResult> StepResults,
-    string? ReportDirectory);
+    string? ReportDirectory,
+    bool IsPartialSliceRun = false,
+    string? RequestedStepFilter = null,
+    int ActionableFindings = 0);

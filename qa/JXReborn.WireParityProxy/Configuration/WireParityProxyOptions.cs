@@ -75,6 +75,10 @@ public sealed class WireParityProxyOptions
 
     public bool KeepAliveAfterScenario { get; set; }
 
+    public HashSet<int>? OnlyStepNumbers { get; set; }
+
+    public string? RequestedStepFilter { get; set; }
+
     internal bool HasExplicitBishopPort { get; set; }
 
     internal bool HasExplicitGameServerPort { get; set; }
@@ -244,6 +248,14 @@ public sealed class WireParityProxyOptions
                 case "--keep-alive":
                     options.KeepAliveAfterScenario = true;
                     break;
+                case "--only-steps":
+                    if (Next() is { } stepSpec)
+                    {
+                        options.RequestedStepFilter = stepSpec;
+                        options.OnlyStepNumbers = ParseStepFilter(stepSpec);
+                    }
+
+                    break;
                 case "--mcp":
                     options.McpMode = true;
                     options.OpenBrowserOnStandalone = false;
@@ -288,5 +300,38 @@ public sealed class WireParityProxyOptions
         }
 
         return options;
+    }
+
+    public static HashSet<int> ParseStepFilter(string spec)
+    {
+        var result = new HashSet<int>();
+        if (string.IsNullOrWhiteSpace(spec))
+        {
+            return result;
+        }
+
+        foreach (string rawPart in spec.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            int dash = rawPart.IndexOf('-');
+            if (dash > 0)
+            {
+                if (int.TryParse(rawPart[..dash].Trim(), out int start) &&
+                    int.TryParse(rawPart[(dash + 1)..].Trim(), out int end) &&
+                    start > 0 &&
+                    end >= start)
+                {
+                    for (int n = start; n <= end; n++)
+                    {
+                        result.Add(n);
+                    }
+                }
+            }
+            else if (int.TryParse(rawPart, out int single) && single > 0)
+            {
+                result.Add(single);
+            }
+        }
+
+        return result;
     }
 }

@@ -60,6 +60,27 @@ public sealed class WireNpcDialogCrawler
         "lôi đài"
     ];
 
+    // Options that spend currency, roll probabilistic quests/gambling, or mutate long-lived player state
+    // must be exercised via explicit scenario steps rather than ambient Set-Cover crawling.
+    private static readonly string[] StateMutationRiskKeywords =
+    [
+        "ngân lượng",
+        "vạn lượng",
+        "lượng",
+        "tiền",
+        "đặt cược",
+        "cá cược",
+        "bắt đầu chơi",
+        "cho ngươi",
+        "tặng",
+        "giao nộp",
+        "mua",
+        "đổi",
+        "nâng cấp",
+        "rèn",
+        "học"
+    ];
+
     private readonly PrimaryClientDriverBridge _driverBridge;
     private readonly GameServerShadowProxy _gameServerProxy;
     private readonly WireParityProxyOptions _options;
@@ -87,6 +108,7 @@ public sealed class WireNpcDialogCrawler
         int radiusTiles = 20,
         int maxBranches = 0,
         IReadOnlyList<string>? excludeNpcNames = null,
+        ISet<string>? sessionVisitedNpcKeys = null,
         CancellationToken cancellationToken = default)
     {
         JxHeadlessClient client = _driverBridge.Client
@@ -133,6 +155,12 @@ public sealed class WireNpcDialogCrawler
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!visitedDwIds.Add(candidate.DwId))
+            {
+                continue;
+            }
+
+            string visitKey = BuildSessionNpcVisitKey(mapId, candidate.Name, candidate.MpsX, candidate.MpsY);
+            if (sessionVisitedNpcKeys is not null && sessionVisitedNpcKeys.Contains(visitKey))
             {
                 continue;
             }
@@ -184,8 +212,7 @@ public sealed class WireNpcDialogCrawler
                 for (int optIdx = 0; optIdx < snap.Dialog.Options.Count && testedBranches < maxBranches; optIdx++)
                 {
                     string optText = snap.Dialog.Options[optIdx].Trim();
-                    if (SafeCloseKeywords.Any(k => optText.Contains(k, StringComparison.OrdinalIgnoreCase)) ||
-                        TeleportRiskKeywords.Any(k => optText.Contains(k, StringComparison.OrdinalIgnoreCase)))
+                    if (!IsSafeAmbientBranchOption(optText))
                     {
                         continue;
                     }
@@ -211,7 +238,8 @@ public sealed class WireNpcDialogCrawler
             }
 
             await CloseDialogSafelyAsync(client, cancellationToken).ConfigureAwait(false);
-            await WaitWindowFlushAsync(client, _options.ActionWindowMs, cancellationToken).ConfigureAwait(false);
+            await WaitTicksAsync(client, 4, cancellationToken).ConfigureAwait(false);
+            sessionVisitedNpcKeys?.Add(visitKey);
             crawled.Add($"{liveNpc.Name.Trim()}@{liveNpc.MpsX / 32},{liveNpc.MpsY / 32}");
         }
 
@@ -402,6 +430,22 @@ public sealed class WireNpcDialogCrawler
 
     internal static double Distance(int x1, int y1, int x2, int y2) =>
         Math.Sqrt(((double)(x2 - x1) * (x2 - x1)) + ((double)(y2 - y1) * (y2 - y1)));
+
+    public static bool IsSafeAmbientBranchOption(string optionText)
+    {
+        if (string.IsNullOrWhiteSpace(optionText))
+        {
+            return false;
+        }
+
+        string trimmed = optionText.Trim();
+        return !SafeCloseKeywords.Any(k => trimmed.Contains(k, StringComparison.OrdinalIgnoreCase)) &&
+               !TeleportRiskKeywords.Any(k => trimmed.Contains(k, StringComparison.OrdinalIgnoreCase)) &&
+               !StateMutationRiskKeywords.Any(k => trimmed.Contains(k, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public static string BuildSessionNpcVisitKey(int mapId, string npcName, int mpsX, int mpsY) =>
+        $"{mapId}:{npcName.Trim().ToLowerInvariant()}:{mpsX >> 6}:{mpsY >> 6}";
 
     public static int PickSafeCloseOptionIndex(IReadOnlyList<string> options)
     {

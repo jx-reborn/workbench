@@ -69,4 +69,15 @@ public sealed class WireParityProxyOptionsTests
         Assert.False(options.InteractiveWindow);
         Assert.False(options.OpenBrowserOnStandalone);
     }
+
+    [Fact]
+    public void ParseArgs_WithOnlyStepsFlag_ShouldParseSingleIndicesAndRanges()
+    {
+        WireParityProxyOptions options = WireParityProxyOptions.ParseArgs(
+            ["--standalone", "--scenario", @"Scenarios\Maps\078_tuong-duong.scenario.json", "--only-steps", "3,175-178,204"]);
+
+        Assert.NotNull(options.OnlyStepNumbers);
+        Assert.Equal("3,175-178,204", options.RequestedStepFilter);
+        Assert.Equal([3, 175, 176, 177, 178, 204], options.OnlyStepNumbers!.OrderBy(static n => n).ToArray());
+    }
 }

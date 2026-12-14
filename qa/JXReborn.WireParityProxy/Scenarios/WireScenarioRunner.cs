@@ -31,6 +31,7 @@ public sealed class WireScenarioRunner
     private readonly IMapCatalog? _mapCatalog;
     private readonly ProxyClientPakObstacleReader? _clientPakObstacles;
     private readonly TextWriter _logOut;
+    private readonly Dictionary<int, HashSet<string>> _crawledNpcsByMap = [];
 
     public WireScenarioRunner(
         WireParityProxyOptions options,
@@ -54,20 +55,108 @@ public sealed class WireScenarioRunner
         _logOut = logOut ?? Console.Out;
     }
 
+    private static readonly HashSet<string> StatefulSetupStepTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "login",
+        "gm_set_level",
+        "gm_set_money",
+        "gm_set_camp",
+        "gm_join_faction",
+        "gm_learn_skill",
+        "gm_set_task",
+        "gm_grant_item",
+        "gm_clear_bag",
+        "gm_set_fight_mode"
+    };
+
+    public static (IReadOnlyList<int> EffectiveZeroBasedIndices, bool IsPartialSliceRun) BuildEffectiveStepIndices(
+        IReadOnlyList<WireScenarioStep> steps,
+        IReadOnlySet<int>? onlyStepNumbers)
+    {
+        ArgumentNullException.ThrowIfNull(steps);
+        if (steps.Count == 0)
+        {
+            return ([], false);
+        }
+
+        if (onlyStepNumbers is null || onlyStepNumbers.Count == 0)
+        {
+            return (Enumerable.Range(0, steps.Count).ToArray(), false);
+        }
+
+        var targets = new SortedSet<int>();
+        foreach (int oneBased in onlyStepNumbers)
+        {
+            int idx = oneBased - 1;
+            if (idx >= 0 && idx < steps.Count)
+            {
+                targets.Add(idx);
+            }
+        }
+
+        if (targets.Count == 0)
+        {
+            return (Enumerable.Range(0, steps.Count).ToArray(), false);
+        }
+
+        var selected = new SortedSet<int>(targets);
+        int maxTarget = targets.Max;
+
+        // Preserve all player state-priming steps before the final target step.
+        for (int i = 0; i < maxTarget; i++)
+        {
+            if (StatefulSetupStepTypes.Contains(steps[i].Type))
+            {
+                selected.Add(i);
+            }
+        }
+
+        // Preserve the nearest teleport/resync anchor before each target block, plus any trailing close_dialog.
+        foreach (int targetIdx in targets)
+        {
+            for (int back = targetIdx - 1; back >= 0; back--)
+            {
+                string t = steps[back].Type;
+                if (string.Equals(t, "gm_teleport", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(t, "resync_if_drifted", StringComparison.OrdinalIgnoreCase))
+                {
+                    selected.Add(back);
+                    break;
+                }
+            }
+
+            int nextIdx = targetIdx + 1;
+            if (nextIdx < steps.Count &&
+                string.Equals(steps[nextIdx].Type, "close_dialog", StringComparison.OrdinalIgnoreCase))
+            {
+                selected.Add(nextIdx);
+            }
+        }
+
+        int[] ordered = selected.ToArray();
+        return (ordered, ordered.Length < steps.Count);
+    }
+
     public async Task<WireScenarioRunReport> RunAsync(
         WireParityScenario scenario,
         bool stopOnStepFailure = false,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(scenario);
+        _crawledNpcsByMap.Clear();
         IReadOnlyList<WireScenarioStep> steps = scenario.Steps ?? [];
+        (IReadOnlyList<int> effectiveIndices, bool isPartialSliceRun) = BuildEffectiveStepIndices(steps, _options.OnlyStepNumbers);
         DateTimeOffset startedAt = DateTimeOffset.UtcNow;
-        var results = new List<WireScenarioStepResult>(steps.Count);
+        var results = new List<WireScenarioStepResult>(effectiveIndices.Count);
 
-        _logOut.WriteLine($"[WireScenario] Running '{scenario.Name}' (Map {scenario.MapId}, {steps.Count} steps)...");
+        _logOut.WriteLine(
+            isPartialSliceRun
+                ? $"[WireScenario] Running SLICE '{scenario.Name}' (Map {scenario.MapId}, {effectiveIndices.Count}/{steps.Count} steps, filter='{_options.RequestedStepFilter}')..."
+                : $"[WireScenario] Running '{scenario.Name}' (Map {scenario.MapId}, {steps.Count} steps)...");
 
-        for (int i = 0; i < steps.Count; i++)
+        for (int pos = 0; pos < effectiveIndices.Count; pos++)
         {
+            int i = effectiveIndices[pos];
             cancellationToken.ThrowIfCancellationRequested();
             WireScenarioStep step = steps[i];
             int stepNumber = i + 1;
@@ -94,8 +183,14 @@ public sealed class WireScenarioRunner
 
             if (_driverBridge.Client is { } liveClient)
             {
-                await WireNpcDialogCrawler.WaitWindowFlushAsync(liveClient, _options.ActionWindowMs, cancellationToken)
-                    .ConfigureAwait(false);
+                int stepsAfterExec = _gameServerProxy.LatestSession?.DiffCoordinator.GetSteps().Count ?? stepsBefore;
+                bool isNoOpCloseDialog = string.Equals(step.Type, "close_dialog", StringComparison.OrdinalIgnoreCase) &&
+                                         stepsAfterExec == stepsBefore;
+                if (!isNoOpCloseDialog)
+                {
+                    await WireNpcDialogCrawler.WaitWindowFlushAsync(liveClient, _options.ActionWindowMs, cancellationToken)
+                        .ConfigureAwait(false);
+                }
             }
 
             WorldDomSnapshot? snapAfter = null;
@@ -180,6 +275,7 @@ public sealed class WireScenarioRunner
         IReadOnlyList<ParityFinding> finalFindings = finalSession?.DiffCoordinator.GetFindings() ?? [];
         int totalCrit = finalFindings.Count(f => f.Severity == FindingSeverity.Critical);
         int totalWarn = finalFindings.Count(f => f.Severity == FindingSeverity.Warning);
+        int actionableCount = finalFindings.Count(IsActionableFinding);
 
         return new WireScenarioRunReport(
             ScenarioName: scenario.Name,
@@ -194,7 +290,31 @@ public sealed class WireScenarioRunner
             WarningFindings: totalWarn,
             ProtocolViolations: finalSession?.ProtocolGate.ViolationCount ?? 0,
             StepResults: results,
-            ReportDirectory: _options.ReportOutputDir);
+            ReportDirectory: _options.ReportOutputDir,
+            IsPartialSliceRun: isPartialSliceRun,
+            RequestedStepFilter: isPartialSliceRun ? _options.RequestedStepFilter : null,
+            ActionableFindings: actionableCount);
+    }
+
+    private static bool IsActionableFinding(ParityFinding finding)
+    {
+        if (finding.Severity == FindingSeverity.Critical)
+        {
+            return true;
+        }
+
+        string fp = finding.FieldPath ?? string.Empty;
+        if (fp.EndsWith(".RandomPool", StringComparison.Ordinal) ||
+            fp.EndsWith(".AmbientCombatVariance", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return fp.StartsWith("Dialog.", StringComparison.Ordinal) ||
+               fp.StartsWith("C2S.EntityTranslation", StringComparison.Ordinal) ||
+               fp.StartsWith("Shop.", StringComparison.Ordinal) ||
+               fp.StartsWith("Player.MapId", StringComparison.Ordinal) ||
+               fp.StartsWith("Player.Level", StringComparison.Ordinal);
     }
 
     private async Task ExecuteStepAsync(
@@ -770,7 +890,6 @@ public sealed class WireScenarioRunner
 
             case "close_dialog":
                 await WireNpcDialogCrawler.CloseDialogSafelyAsync(client, cancellationToken).ConfigureAwait(false);
-                _ = await WireNpcDialogCrawler.WaitWindowFlushAsync(client, _options.ActionWindowMs, cancellationToken).ConfigureAwait(false);
                 break;
 
             case "input_number":
@@ -824,11 +943,25 @@ public sealed class WireScenarioRunner
 
             case "crawl_region_npcs":
                 {
+                    WorldDomSnapshot crawlSnap = await client.GetStateAsync(cancellationToken).ConfigureAwait(false);
+                    int crawlMapId = crawlSnap.Player.MapId;
+                    if (step.ResetVisitedCrawl == true)
+                    {
+                        _crawledNpcsByMap.Remove(crawlMapId);
+                    }
+
+                    if (!_crawledNpcsByMap.TryGetValue(crawlMapId, out HashSet<string>? visitedSet))
+                    {
+                        visitedSet = new HashSet<string>(StringComparer.Ordinal);
+                        _crawledNpcsByMap[crawlMapId] = visitedSet;
+                    }
+
                     var crawler = new WireNpcDialogCrawler(_driverBridge, _gameServerProxy, _options, _mapCatalog, _clientPakObstacles);
                     IReadOnlyList<string> crawled = await crawler.CrawlNearbyNpcsAsync(
                         radiusTiles: step.MaxRadiusTiles ?? 22,
                         maxBranches: step.MaxBranches ?? 0,
                         excludeNpcNames: step.ExcludeNpcNames,
+                        sessionVisitedNpcKeys: visitedSet,
                         cancellationToken: cancellationToken).ConfigureAwait(false);
                     _logOut.WriteLine($"[WireScenario]   crawled {crawled.Count} NPCs: {string.Join(", ", crawled.Take(10))}{(crawled.Count > 10 ? "..." : string.Empty)}");
                 }
@@ -860,7 +993,7 @@ public sealed class WireScenarioRunner
             }
         }
 
-        _ = await WireNpcDialogCrawler.WaitTicksAsync(client, 20, cancellationToken).ConfigureAwait(false);
+        _ = await WireNpcDialogCrawler.WaitTicksAsync(client, 4, cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task InvokeGmNumberSequenceAsync(
@@ -909,7 +1042,7 @@ public sealed class WireScenarioRunner
 
         if (!expectMapChange)
         {
-            _ = await WireNpcDialogCrawler.WaitTicksAsync(client, 20, cancellationToken).ConfigureAwait(false);
+            _ = await WireNpcDialogCrawler.WaitTicksAsync(client, 4, cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -1091,7 +1224,7 @@ public sealed class WireScenarioRunner
             }
         }
 
-        await WireNpcDialogCrawler.WaitTicksAsync(client, 20, cancellationToken).ConfigureAwait(false);
+        await WireNpcDialogCrawler.WaitTicksAsync(client, 4, cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task<WorldDomSnapshot> OpenGmTokenMenuAsync(
