@@ -656,18 +656,111 @@ public sealed class ParityHarnessVerifiersTests
         }
     }
 
-    private static string ResolveEcosystemRoot()
+    [Fact]
+    public void ParityLedger_VerifyAndLockWithPartialSliceReport_ShouldRejectAndRequireFullRun()
     {
-        DirectoryInfo? dir = new(AppContext.BaseDirectory);
-        while (dir is not null)
+        string root = ResolveEcosystemRoot();
+        string script = Path.Combine(root, "workbench", "qa", "scripts", "parity_ledger.py");
+        Assert.True(File.Exists(script), $"Missing {script}");
+
+        string tempDir = Path.Combine(Path.GetTempPath(), $"jxr-ledger-slice-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        try
         {
-            if (Directory.Exists(Path.Combine(dir.FullName, "workbench")) &&
-                Directory.Exists(Path.Combine(dir.FullName, "legacy-server")))
+            string ledgerFile = Path.Combine(tempDir, "test_ledger.json");
+            (int syncCode, string syncOut) = RunPython(script, "--ledger", ledgerFile, "sync", "--json");
+            Assert.True(syncCode == 0, $"parity_ledger.py sync failed:\n{syncOut}");
+
+            string map78ScenarioPath = Path.Combine(
+                root, "workbench", "qa", "JXReborn.WireParityProxy", "Scenarios", "Maps", "078_tuong-duong.scenario.json");
+            Assert.True(File.Exists(map78ScenarioPath));
+
+            string sliceReportFile = Path.Combine(tempDir, "map078_slice_report.json");
+            File.WriteAllText(
+                sliceReportFile,
+                JsonSerializer.Serialize(new
+                {
+                    ScenarioName = "TuongDuongFullGroundTruthSurvey",
+                    TargetMapId = 78,
+                    TotalSteps = 14,
+                    PassedSteps = 14,
+                    StepFailures = 0,
+                    ProtocolViolations = 0,
+                    CriticalFindings = 0,
+                    WarningFindings = 0,
+                    IsPartialSliceRun = true,
+                    RequestedStepFilter = "175-178",
+                }),
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+
+            (int lockCode, string lockOut) = RunPython(
+                script,
+                "--ledger", ledgerFile,
+                "verify-and-lock",
+                "--domain", "maps_world",
+                "--id", "map_078",
+                "--scenario", map78ScenarioPath,
+                "--scenario-report", sliceReportFile,
+                "--test-project", "workbench/qa/JXReborn.WireParityProxy.Tests/JXReborn.WireParityProxy.Tests.csproj");
+
+            Assert.NotEqual(0, lockCode);
+            Assert.Contains("Partial slice", lockOut, StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
             {
-                return dir.FullName;
+                Directory.Delete(tempDir, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void PreflightMapPack_OnRealMaps078And053_ShouldPassWithFullGroundTruthCounts()
+    {
+        string root = ResolveEcosystemRoot();
+        string script = Path.Combine(root, "workbench", "qa", "scripts", "preflight_map_pack.py");
+        Assert.True(File.Exists(script), $"Missing {script}");
+
+        (int code53, string out53) = RunPython(script, "--map", "53", "--strict", "--json");
+        Assert.True(code53 == 0, $"Expected Map 053 preflight PASS, got:\n{out53}");
+        using (JsonDocument doc53 = JsonDocument.Parse(out53))
+        {
+            Assert.True(doc53.RootElement.GetProperty("passed").GetBoolean());
+            Assert.True(doc53.RootElement.GetProperty("counts").GetProperty("gt_dialog_npcs").GetInt32() >= 30);
+            Assert.Equal(0, doc53.RootElement.GetProperty("total_gaps").GetInt32());
+        }
+
+        (int code78, string out78) = RunPython(script, "--map", "78", "--strict", "--json");
+        Assert.True(code78 == 0, $"Expected Map 078 preflight PASS, got:\n{out78}");
+        using (JsonDocument doc78 = JsonDocument.Parse(out78))
+        {
+            Assert.True(doc78.RootElement.GetProperty("passed").GetBoolean());
+            Assert.True(doc78.RootElement.GetProperty("counts").GetProperty("gt_dialog_npcs").GetInt32() >= 80);
+            Assert.Equal(0, doc78.RootElement.GetProperty("total_gaps").GetInt32());
+        }
+    }
+
+    private static string ResolveEcosystemRoot([System.Runtime.CompilerServices.CallerFilePath] string callerPath = "")
+    {
+        foreach (string start in new[] { Path.GetDirectoryName(callerPath) ?? string.Empty, AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+        {
+            if (string.IsNullOrWhiteSpace(start))
+            {
+                continue;
             }
 
-            dir = dir.Parent;
+            DirectoryInfo? dir = new(start);
+            while (dir is not null)
+            {
+                if (Directory.Exists(Path.Combine(dir.FullName, "workbench")) &&
+                    Directory.Exists(Path.Combine(dir.FullName, "legacy-server")))
+                {
+                    return dir.FullName;
+                }
+
+                dir = dir.Parent;
+            }
         }
 
         throw new DirectoryNotFoundException("Could not resolve jx-reborn ecosystem root.");

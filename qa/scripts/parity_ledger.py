@@ -235,8 +235,10 @@ def inspect_existing_map_evidence(ecosystem_root: Path, map_id: int) -> tuple[st
         best_report: tuple[int, int, int, Path, dict[str, Any]] | None = None
         for rep_path in candidate_reports:
             try:
-                data = json.loads(rep_path.read_text(encoding="utf-8"))
+                data = json.loads(rep_path.read_text(encoding="utf-8-sig"))
                 if int(data.get("TargetMapId", -1)) != map_id:
+                    continue
+                if bool(data.get("IsPartialSliceRun", False)):
                     continue
                 total_steps = int(data.get("TotalSteps", 0))
                 if total_steps <= 0:
@@ -552,6 +554,7 @@ def verify_and_lock(
     }
 
     # Gate 1: Static Completeness Audit
+    expected_scenario_steps = 0
     if domain == "maps_world":
         scen_rel = scenario_path or (target_item.get("evidence") or {}).get("scenario_path")
         if not scen_rel:
@@ -561,6 +564,11 @@ def verify_and_lock(
             if not scen_abs.is_file():
                 errors.append(f"[Gate1:StaticAudit] Scenario file does not exist: {scen_abs}")
             else:
+                try:
+                    scen_doc = json.loads(scen_abs.read_text(encoding="utf-8-sig"))
+                    expected_scenario_steps = len(scen_doc.get("steps") or scen_doc.get("Steps") or [])
+                except Exception:
+                    expected_scenario_steps = 0
                 auditor = ecosystem_root / "workbench" / ".agents" / "skills" / "khao-sat-ban-do" / "scripts" / "audit_map_scenario.py"
                 proc = subprocess.run(
                     [sys.executable, str(auditor), "audit", "--scenario", str(scen_abs), "--strict"],
@@ -629,7 +637,8 @@ def verify_and_lock(
         if not rep_abs.is_file():
             errors.append(f"[Gate4:LiveProxy] Scenario report not found: {rep_abs}")
         else:
-            rep_data = json.loads(rep_abs.read_text(encoding="utf-8"))
+            rep_data = json.loads(rep_abs.read_text(encoding="utf-8-sig"))
+            is_partial_slice = bool(rep_data.get("IsPartialSliceRun", False))
             total_steps = int(rep_data.get("TotalSteps", 0))
             passed_steps = int(rep_data.get("PassedSteps", 0))
             step_failures = int(rep_data.get("StepFailures", -1))
@@ -637,6 +646,14 @@ def verify_and_lock(
             crit_findings = int(rep_data.get("CriticalFindings", -1))
             warn_findings = int(rep_data.get("WarningFindings", 0))
 
+            if is_partial_slice:
+                errors.append(
+                    f"[Gate4:LiveProxy] Partial slice run (filter={rep_data.get('RequestedStepFilter')}) cannot lock zero_drift_locked; run full scenario confirmation."
+                )
+            if expected_scenario_steps > 0 and total_steps < expected_scenario_steps:
+                errors.append(
+                    f"[Gate4:LiveProxy] Partial slice or truncated run: TotalSteps={total_steps} < scenario steps {expected_scenario_steps}."
+                )
             if total_steps <= 0 or passed_steps != total_steps or step_failures != 0:
                 errors.append(
                     f"[Gate4:LiveProxy] Step execution incomplete: Passed={passed_steps}/{total_steps}, StepFailures={step_failures}."

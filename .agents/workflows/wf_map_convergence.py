@@ -32,6 +32,10 @@ max_fix_iterations = int(raw_args.get("max_fix_iterations", 3))
 reuse_existing_clean_run = bool(raw_args.get("reuse_existing_clean_run", False))
 allow_benign_warnings = bool(raw_args.get("allow_benign_warnings", True))
 dry_run_gates_only = bool(raw_args.get("dry_run_gates_only", False))
+enable_preflight_gate = bool(raw_args.get("enable_preflight_gate", True))
+enable_slice_inner_loop = bool(raw_args.get("enable_slice_inner_loop", True))
+enable_parallel_cluster_diagnosis = bool(raw_args.get("enable_parallel_cluster_diagnosis", True))
+max_slice_ratio = float(raw_args.get("max_slice_ratio", 0.40))
 worker_timeout_sec = int(raw_args.get("worker_timeout_sec", 600))
 parent_conv_id = str(globals().get("CONVERSATION_ID") or "")
 
@@ -57,6 +61,7 @@ PACK = ROOT / "pack-tieudaotu"
 PY = sys.executable
 
 AUDIT_MAP_PY = WORKBENCH / ".agents" / "skills" / "khao-sat-ban-do" / "scripts" / "audit_map_scenario.py"
+PREFLIGHT_PACK_PY = WORKBENCH / "qa" / "scripts" / "preflight_map_pack.py"
 AUDIT_FEAT_PY = WORKBENCH / "qa" / "scripts" / "audit_feature_parity.py"
 TDD_GATE_PY = WORKBENCH / "qa" / "scripts" / "verify_tdd_gate.py"
 LEDGER_PY = WORKBENCH / "qa" / "scripts" / "parity_ledger.py"
@@ -107,6 +112,23 @@ def load_map_inventory_lines(mid: int) -> list[tuple[int, int, str]]:
     return pts
 
 
+def format_step_filter(step_numbers: list[int]) -> str:
+    """Compress sorted 1-based step numbers into compact CLI ranges (e.g. '3,175-178,204')."""
+    ordered = sorted({int(n) for n in step_numbers if int(n) > 0})
+    if not ordered:
+        return ""
+    ranges: list[str] = []
+    start = prev = ordered[0]
+    for n in ordered[1:]:
+        if n == prev + 1:
+            prev = n
+        else:
+            ranges.append(f"{start}-{prev}" if prev > start else str(start))
+            start = prev = n
+    ranges.append(f"{start}-{prev}" if prev > start else str(start))
+    return ",".join(ranges)
+
+
 def analyze_run_findings(run_dir: Path, mid: int = 0) -> dict:
     report_path = run_dir / "scenario-report.json"
     if not report_path.is_file():
@@ -119,6 +141,7 @@ def analyze_run_findings(run_dir: Path, mid: int = 0) -> dict:
     warn_findings = int(rep.get("WarningFindings", 0))
     passed_steps = int(rep.get("PassedSteps", 0))
     total_steps = int(rep.get("TotalSteps", 0))
+    is_partial_slice = bool(rep.get("IsPartialSliceRun", False))
 
     clusters: dict[str, dict] = {}
     findings_files = sorted(run_dir.rglob("findings.jsonl"))
@@ -155,14 +178,21 @@ def analyze_run_findings(run_dir: Path, mid: int = 0) -> dict:
                 }
             clusters[ckey]["count"] += 1
 
+    step_results = rep.get("StepResults", [])
     failed_steps = [
-        s for s in rep.get("StepResults", []) if str(s.get("Status", "")).upper() != "OK"
+        s for s in step_results if str(s.get("Status", "")).upper() != "OK"
     ]
+    failing_scenario_steps = sorted({
+        int(s.get("StepNumber", 0))
+        for s in step_results
+        if int(s.get("StepNumber", 0)) > 0
+        and (int(s.get("CriticalFindingsCount", 0)) > 0 or str(s.get("Status", "")).upper() != "OK")
+    })
 
     sorted_clusters = sorted(clusters.values(), key=lambda c: (-c["count"], c["cluster_key"]))
     if sorted_clusters and mid > 0:
         inv_pts = load_map_inventory_lines(mid)
-        for cl in sorted_clusters[:8]:
+        for cl in sorted_clusters[:12]:
             repro = cl.get("repro") or {}
             ppos = repro.get("playerPos") if isinstance(repro, dict) else None
             if isinstance(ppos, list) and len(ppos) == 2 and inv_pts:
@@ -173,14 +203,17 @@ def analyze_run_findings(run_dir: Path, mid: int = 0) -> dict:
     return {
         "valid": True,
         "report_path": str(report_path),
+        "is_partial_slice": is_partial_slice,
         "total_steps": total_steps,
         "passed_steps": passed_steps,
         "step_failures": step_failures,
         "protocol_violations": proto_violations,
         "critical_findings": crit_findings,
         "warning_findings": warn_findings,
+        "failing_scenario_steps": failing_scenario_steps,
+        "slice_filter": format_step_filter(failing_scenario_steps),
         "failed_steps": failed_steps[:5],
-        "actionable_clusters": sorted_clusters[:8],
+        "actionable_clusters": sorted_clusters[:12],
     }
 
 
@@ -234,94 +267,213 @@ log(f"[Gate 1 PASS] {scenario_path.name} passed strict 100% entity & branch cove
 
 
 # ============================================================================
-# Phase 2..4: Live T=0 Dual-Run & Mechanical RED -> GREEN Convergence Loop
+# Phase 1.5: Offline Gate 1.5 — Static Map Pack Pre-Flight Parity (< 10s, 0 Docker)
+# ============================================================================
+if enable_preflight_gate and PREFLIGHT_PACK_PY.is_file():
+    phase(f"Phase 1.5: Offline Map {map_id:03d} Pack Pre-Flight Gate")
+    pf_code, pf_out = run_cmd([PY, str(PREFLIGHT_PACK_PY), "--map", str(map_id), "--strict", "--json"])
+    if pf_code != 0 and not dry_run_gates_only:
+        log(f"[Gate 1.5] Detected static pack-tieudaotu gaps for Map {map_id:03d}; running Pre-Flight Batch Pack Fix...")
+        await asyncio.wait_for(
+            agent(
+                prompt=(
+                    f"Fix ALL static Content Pack gaps reported by `preflight_map_pack.py` for Map {map_id:03d}.\n"
+                    f"- Scope strictly to `pack-tieudaotu/data/` and `pack-tieudaotu/src/` (do NOT modify `server/src/`).\n"
+                    f"- Read exact Legacy Ground Truth from `legacy-server/bin/` for each missing NPC/object/script/UI mismatch.\n"
+                    f"- Every new C# script must carry verified `[LegacySource(path, sha256)]` matching `legacy-server/bin/`.\n"
+                    f"- Rebuild `pack-tieudaotu` via `JXReborn.PackCompiler` and ensure `JXReborn.Packs.TieuDaoTu.Tests` pass.\n\n"
+                    f"Preflight JSON Report:\n{pf_out[:16000]}"
+                ),
+                schema={"type": "string"},
+                role=f"Map {map_id:03d} Pre-Flight Pack Fixer",
+            ),
+            timeout=worker_timeout_sec,
+        )
+        pf_code, pf_out = run_cmd([PY, str(PREFLIGHT_PACK_PY), "--map", str(map_id), "--strict", "--json"])
+        if pf_code != 0:
+            log(f"[Gate 1.5 WARN] Some static preflight gaps remain before Live Run:\n{pf_out[:2000]}")
+        else:
+            log(f"[Gate 1.5 PASS] Map {map_id:03d} static pack-tieudaotu gaps closed offline before Live Run.")
+    elif pf_code == 0:
+        log(f"[Gate 1.5 PASS] Map {map_id:03d} pack-tieudaotu static spawns, scripts, and UI modes verified offline.")
+
+
+# ============================================================================
+# Phase 2..4: Two-Tier Live T=0 Dual-Run (Fast Slice Inner Loop + Full Gate 4)
 # ============================================================================
 latest_analysis = None
 runs_root = WORKBENCH / "artifacts" / "scenario-runs" / f"{map_id:03d}"
+scenario_doc = json.loads(scenario_path.read_text(encoding="utf-8-sig"))
+scenario_total_steps = len(scenario_doc.get("steps") or scenario_doc.get("Steps") or [])
 
 if reuse_existing_clean_run and runs_root.is_dir():
     for cand in sorted(runs_root.rglob("scenario-report.json"), key=lambda p: p.stat().st_mtime, reverse=True):
         cand_analysis = analyze_run_findings(cand.parent, map_id)
         if (
             cand_analysis["valid"]
-            and cand_analysis["total_steps"] > 0
+            and not cand_analysis.get("is_partial_slice", False)
+            and cand_analysis["total_steps"] >= scenario_total_steps
             and cand_analysis["step_failures"] == 0
             and cand_analysis["protocol_violations"] == 0
             and cand_analysis["critical_findings"] == 0
             and not cand_analysis["actionable_clusters"]
         ):
             latest_analysis = cand_analysis
-            log(f"Found verified zero-critical run report: {cand}")
+            log(f"Found verified zero-critical full run report: {cand}")
             break
 
-if not dry_run_gates_only and latest_analysis is None:
-    for iteration in range(1, max_fix_iterations + 1):
-        phase(f"Phase 2 (Iter {iteration}): Live T=0 Dual-Run Map {map_id:03d}")
-        iter_dir = runs_root / f"wf-iter-{iteration}"
-        if iter_dir.exists():
-            shutil.rmtree(iter_dir, ignore_errors=True)
-        iter_dir.mkdir(parents=True, exist_ok=True)
 
-        # Clean ONLY sandbox container `legacy-oracle-test` + volume `legacy-oracle-test-v1` for deterministic T=0 state
-        run_cmd(["wslc", "remove", "-f", "legacy-oracle-test"])
-        run_cmd(["wslc", "volume", "remove", "legacy-oracle-test-v1"])
+def is_clean_run(analysis: dict, require_full: bool = True) -> bool:
+    if not analysis.get("valid"):
+        return False
+    if require_full and (
+        analysis.get("is_partial_slice", False)
+        or (scenario_total_steps > 0 and analysis.get("total_steps", 0) < scenario_total_steps)
+    ):
+        return False
+    return (
+        analysis.get("step_failures") == 0
+        and analysis.get("protocol_violations") == 0
+        and analysis.get("critical_findings") == 0
+        and not analysis.get("actionable_clusters")
+    )
 
-        # Ensure pack-tieudaotu/dist/server/ and JXReborn.Host.dll reflect the latest pack & server assemblies before launching standalone host
-        pc_proj = SERVER / "tools" / "JXReborn.PackCompiler" / "JXReborn.PackCompiler.csproj"
-        pc_code, pc_out = run_cmd(["dotnet", "run", "--project", str(pc_proj), "--", "--pack", str(PACK)])
-        if pc_code != 0:
-            raise RuntimeError(f"PackCompiler rebuild failed before Phase 2:\n{pc_out}")
 
-        host_proj = SERVER / "src" / "JXReborn.Host" / "JXReborn.Host.csproj"
-        hb_code, hb_out = run_cmd(["dotnet", "build", str(host_proj), "-c", "Debug", "--nologo", "-v", "q"])
+pc_proj = SERVER / "tools" / "JXReborn.PackCompiler" / "JXReborn.PackCompiler.csproj"
+host_proj = SERVER / "src" / "JXReborn.Host" / "JXReborn.Host.csproj"
+proxy_proj = WORKBENCH / "qa" / "JXReborn.WireParityProxy" / "JXReborn.WireParityProxy.csproj"
+
+
+def rebuild_pack_and_host() -> None:
+    pc_code, pc_out = run_cmd(["dotnet", "run", "--project", str(pc_proj), "--", "--pack", str(PACK)])
+    if pc_code != 0:
+        raise RuntimeError(f"PackCompiler rebuild failed:\n{pc_out}")
+    hb_code, hb_out = run_cmd(["dotnet", "build", str(host_proj), "-c", "Debug", "--nologo", "-v", "q"])
+    if hb_code != 0:
+        hb_code, hb_out = run_cmd(["dotnet", "build", str(host_proj), "-c", "Debug-Standalone", "--nologo", "-v", "q"])
         if hb_code != 0:
-            hb_code, hb_out = run_cmd(["dotnet", "build", str(host_proj), "-c", "Debug-Standalone", "--nologo", "-v", "q"])
-            if hb_code != 0:
-                raise RuntimeError(f"Failed to build JXReborn.Host before Phase 2:\n{hb_out}")
+            raise RuntimeError(f"Failed to build JXReborn.Host:\n{hb_out}")
 
-        proxy_cmd = [
-            "dotnet",
-            "run",
-            "--project",
-            str(WORKBENCH / "qa" / "JXReborn.WireParityProxy" / "JXReborn.WireParityProxy.csproj"),
-            "--",
-            "--standalone",
-            "--headless",
-            "--no-browser",
-            "--report-dir",
-            str(iter_dir),
-            "--scenario",
-            str(scenario_path),
-        ]
-        p_code, p_out = run_cmd(proxy_cmd, cwd=WORKBENCH)
-        run_cmd(["wslc", "remove", "-f", "legacy-oracle-test"])
-        run_cmd(["wslc", "volume", "remove", "legacy-oracle-test-v1"])
 
-        latest_analysis = analyze_run_findings(iter_dir, map_id)
-        if not latest_analysis.get("valid"):
-            raise RuntimeError(
-                f"WireParityProxy failed to produce scenario-report.json (exit={p_code}):\n{p_out[-4000:]}"
+def execute_live_proxy_run(run_dir: Path, step_filter: str | None = None, no_build: bool = False) -> dict:
+    if run_dir.exists():
+        shutil.rmtree(run_dir, ignore_errors=True)
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    run_cmd(["wslc", "remove", "-f", "legacy-oracle-test"])
+    run_cmd(["wslc", "volume", "remove", "legacy-oracle-test-v1"])
+
+    proxy_cmd = ["dotnet", "run", "--project", str(proxy_proj)]
+    if no_build:
+        proxy_cmd.append("--no-build")
+    proxy_cmd.extend([
+        "--",
+        "--standalone",
+        "--headless",
+        "--no-browser",
+        "--report-dir",
+        str(run_dir),
+        "--scenario",
+        str(scenario_path),
+    ])
+    if step_filter:
+        proxy_cmd.extend(["--only-steps", step_filter])
+
+    p_code, p_out = run_cmd(proxy_cmd, cwd=WORKBENCH)
+    run_cmd(["wslc", "remove", "-f", "legacy-oracle-test"])
+    run_cmd(["wslc", "volume", "remove", "legacy-oracle-test-v1"])
+
+    analysis = analyze_run_findings(run_dir, map_id)
+    if not analysis.get("valid"):
+        raise RuntimeError(
+            f"WireParityProxy failed to produce scenario-report.json (exit={p_code}):\n{p_out[-4000:]}"
+        )
+    return analysis
+
+
+if not dry_run_gates_only and latest_analysis is None:
+    rebuild_pack_and_host()
+    pb_code, _ = run_cmd(["dotnet", "build", str(proxy_proj), "--nologo", "-v", "q"], cwd=WORKBENCH)
+    proxy_prebuilt = pb_code == 0
+    pending_slice_filter: str | None = None
+    pending_slice_count = 0
+
+    for iteration in range(1, max_fix_iterations + 1):
+        use_slice = (
+            iteration > 1
+            and enable_slice_inner_loop
+            and bool(pending_slice_filter)
+            and scenario_total_steps > 0
+            and (pending_slice_count / float(scenario_total_steps)) <= max_slice_ratio
+        )
+
+        if use_slice:
+            phase(f"Phase 2 (Iter {iteration}): Fast Slice Verify Map {map_id:03d} (--only-steps {pending_slice_filter})")
+            slice_dir = runs_root / f"wf-iter-{iteration}-slice"
+            slice_analysis = execute_live_proxy_run(slice_dir, step_filter=pending_slice_filter, no_build=proxy_prebuilt)
+            log(
+                f"Iter {iteration} SLICE Result: steps={slice_analysis.get('passed_steps')}/{slice_analysis.get('total_steps')}, "
+                f"stepFailures={slice_analysis.get('step_failures')}, crit={slice_analysis.get('critical_findings')}, "
+                f"actionableClusters={len(slice_analysis.get('actionable_clusters', []))}"
             )
+            if is_clean_run(slice_analysis, require_full=False):
+                phase(f"Phase 2b (Iter {iteration}): Full Live T=0 Confirmation Run Map {map_id:03d}")
+                confirm_dir = runs_root / f"wf-iter-{iteration}"
+                latest_analysis = execute_live_proxy_run(confirm_dir, step_filter=None, no_build=proxy_prebuilt)
+            else:
+                latest_analysis = slice_analysis
+        else:
+            phase(f"Phase 2 (Iter {iteration}): Live T=0 Dual-Run Map {map_id:03d}")
+            iter_dir = runs_root / f"wf-iter-{iteration}"
+            latest_analysis = execute_live_proxy_run(iter_dir, step_filter=None, no_build=proxy_prebuilt)
+
         log(
-            f"Iter {iteration} Result: steps={latest_analysis.get('passed_steps')}/{latest_analysis.get('total_steps')}, "
+            f"Iter {iteration} Result: partial={latest_analysis.get('is_partial_slice')}, "
+            f"steps={latest_analysis.get('passed_steps')}/{latest_analysis.get('total_steps')}, "
             f"stepFailures={latest_analysis.get('step_failures')}, protoViolations={latest_analysis.get('protocol_violations')}, "
             f"crit={latest_analysis.get('critical_findings')}, actionableClusters={len(latest_analysis.get('actionable_clusters', []))}"
         )
 
-        if (
-            latest_analysis["valid"]
-            and latest_analysis["step_failures"] == 0
-            and latest_analysis["protocol_violations"] == 0
-            and latest_analysis["critical_findings"] == 0
-            and not latest_analysis["actionable_clusters"]
-        ):
+        if is_clean_run(latest_analysis, require_full=True):
             log(f"[Gate 4 PASS] Map {map_id:03d} converged to 0 Critical / 0 Actionable Parity Findings!")
             break
+
+        pending_slice_filter = latest_analysis.get("slice_filter") or None
+        pending_slice_count = len(latest_analysis.get("failing_scenario_steps") or [])
 
         if iteration == max_fix_iterations:
             raise RuntimeError(
                 f"Map {map_id:03d} did not converge within {max_fix_iterations} iterations. "
                 f"Remaining clusters: {json.dumps(latest_analysis['actionable_clusters'], ensure_ascii=False)}"
+            )
+
+        # Optional Parallel Read-Only Ground-Truth Diagnosis Fan-Out across disjoint cluster slices
+        parallel_dossiers: list[dict] = []
+        clusters_list = latest_analysis.get("actionable_clusters") or []
+        if enable_parallel_cluster_diagnosis and len(clusters_list) >= 2:
+            phase(f"Phase 3a (Iter {iteration}): Parallel Ground-Truth Cluster Diagnosis ({len(clusters_list)} clusters)")
+            batch_count = min(3, len(clusters_list))
+            batches = [clusters_list[i::batch_count] for i in range(batch_count)]
+            parallel_dossiers = await parallel(
+                batches,
+                lambda batch: agent(
+                    prompt=(
+                        f"STRICT READ-ONLY Ground-Truth Cluster Diagnosis for Map {map_id:03d} (do NOT edit any files).\n"
+                        f"Inspect ONLY `legacy-server/bin/` and `legacy-server/discovery/` for the clusters below.\n"
+                        f"Return exact Legacy `.lua` paths, expected `UiId`/prompts/options/rewards, and a Clean-Room spec summary.\n\n"
+                        f"Cluster Batch:\n{json.dumps(batch, indent=2, ensure_ascii=False)}"
+                    ),
+                    schema={
+                        "type": "object",
+                        "properties": {
+                            "legacy_lua_files": {"type": "array", "items": {"type": "string"}},
+                            "clean_room_notes": {"type": "string"},
+                        },
+                        "required": ["legacy_lua_files", "clean_room_notes"],
+                    },
+                    role=f"Map {map_id:03d} GT Research (Iter {iteration})",
+                    type_name="research",
+                ),
             )
 
         # Phase 3: Mechanical RED Test Authoring
@@ -335,14 +487,20 @@ if not dry_run_gates_only and latest_analysis is None:
         vault_dir = Path(tempfile.gettempdir()) / f"jxr-holdout-vault-map{map_id:03d}-it{iteration}-{uuid.uuid4().hex}"
         try:
             set_tdd_phase("red", "blind_qa")
+            dossier_section = (
+                f"\nPre-Diagnosed Parallel Ground-Truth Dossiers:\n{json.dumps(parallel_dossiers, indent=2, ensure_ascii=False)}\n"
+                if parallel_dossiers
+                else ""
+            )
             red_plan = await asyncio.wait_for(
                 agent(
                     prompt=(
                         f"You are the BLIND QA Test Author (`role = blind_qa`) for Map {map_id:03d} parity convergence.\n"
                         f"- Do NOT read production implementation bodies (`src/`). Read only `legacy-server/bin/`, `legacy-server/discovery/`, and Public Contracts/Interfaces.\n"
-                        f"- Stay surgical: inspect ONLY the specific Legacy Lua files and public contracts implicated by `nearest_ground_truth_entities` below (keep total tool turns <= 8 and call finish promptly).\n"
+                        f"- Stay surgical: cover ALL independent clusters below in one cohesive failing test suite (keep total tool turns <= 10 and call finish promptly).\n"
                         f"- Write new standalone Ground-Truth failing unit/simulation/pack test file(s) ONLY inside `tests/`.\n"
-                        f"- Produce a detailed `clean_room_spec_for_coder` (containing zero `0x08...` addresses or `.cpp` names) so a Blind Coder can implement the fix without seeing `legacy-server/` or your tests.\n\n"
+                        f"- Produce a detailed `clean_room_spec_for_coder` (containing zero `0x08...` addresses or `.cpp` names) so a Blind Coder can implement the fix without seeing `legacy-server/` or your tests.\n"
+                        f"{dossier_section}\n"
                         f"Clusters & Failures:\n{json.dumps(latest_analysis, indent=2, ensure_ascii=False)}"
                     ),
                     schema={
@@ -449,13 +607,10 @@ if not dry_run_gates_only and latest_analysis is None:
                 raise RuntimeError(f"Double-Blind Holdout GREEN Gate FAILED:\n{g_out}")
             log(f"[Double-Blind Holdout GREEN Verified] {red_plan['test_filter']} passed cleanly.")
 
-            # Always rebuild `pack-tieudaotu/dist/server/` (`server.pack` + `scripts/JXReborn.Packs.TieuDaoTu.dll`)
-            # before the next live standalone run so C# script and JSON data fixes take effect immediately.
-            pc_proj = SERVER / "tools" / "JXReborn.PackCompiler" / "JXReborn.PackCompiler.csproj"
-            pc_code, pc_out = run_cmd(["dotnet", "run", "--project", str(pc_proj), "--", "--pack", str(PACK)])
-            if pc_code != 0:
-                raise RuntimeError(f"PackCompiler rebuild failed after Phase 4:\n{pc_out}")
-            log("[PackCompiler] Rebuilt server.pack and script layer DLL.")
+            # Always rebuild `pack-tieudaotu/dist/server/` and `JXReborn.Host` before the next live run
+            # so C# script, engine, and JSON data fixes take effect immediately.
+            rebuild_pack_and_host()
+            log("[PackCompiler + Host] Rebuilt server.pack, script layer DLL, and JXReborn.Host.")
         finally:
             set_tdd_phase(None)
 
