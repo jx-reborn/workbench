@@ -305,6 +305,8 @@ class TrapEntity:
     script_path: str
     is_bidirectional_gate: bool = False
     target_map_id: int | None = None
+    target_map_ids: list[int] = field(default_factory=list)
+    target_fight_mode: int | None = None
     min_level: int | None = None
     in_minimal_worldset: bool = True
 
@@ -523,6 +525,51 @@ def _has_trap_dir_segment(path_obj: Path) -> bool:
     return any(part.lower() in _CONNECT_TRAP_DIRS for part in path_obj.parts)
 
 
+def _strip_lua_comments(lua_file: Path) -> str:
+    text_lines: list[str] = []
+    for raw in lua_file.read_bytes().splitlines():
+        line = read_jx_file.decode_line(raw)
+        if not line.strip().startswith("--"):
+            text_lines.append(line)
+    return "\n".join(text_lines)
+
+
+def read_lua_with_includes(
+    server1_dir: Path,
+    lua_file: Path | None,
+    max_depth: int = 4,
+    cache: dict[Path, str] | None = None,
+) -> str:
+    """Read a Lua script and recursively expand Include(...) files up to max_depth."""
+    if lua_file is None or not lua_file.is_file():
+        return ""
+    if cache is not None and lua_file in cache:
+        return cache[lua_file]
+
+    visited: set[Path] = set()
+    chunks: list[str] = []
+
+    def _walk(fp: Path, depth: int) -> None:
+        if fp in visited or not fp.is_file():
+            return
+        visited.add(fp)
+        body = _strip_lua_comments(fp)
+        chunks.append(body)
+        if depth >= max_depth:
+            return
+        for m in re.finditer(r'\bInclude\(\s*"([^"]+)"\s*\)', body):
+            inc_raw = m.group(1).replace("\\\\", "\\")
+            inc_fp = resolve_script_on_disk(server1_dir, inc_raw)
+            if inc_fp is not None:
+                _walk(inc_fp, depth + 1)
+
+    _walk(lua_file, 0)
+    combined = "\n".join(chunks)
+    if cache is not None:
+        cache[lua_file] = combined
+    return combined
+
+
 def inspect_lua_semantics(lua_file: Path | None) -> dict[str, Any]:
     info: dict[str, Any] = {
         "level_gates": [],
@@ -532,18 +579,14 @@ def inspect_lua_semantics(lua_file: Path | None) -> dict[str, Any]:
         "opens_box": False,
         "is_bidirectional_gate": False,
         "target_map_id": None,
+        "target_map_ids": [],
+        "target_fight_mode": None,
         "min_level": None,
     }
     if lua_file is None or not lua_file.is_file():
         return info
 
-    text_lines: list[str] = []
-    for raw in lua_file.read_bytes().splitlines():
-        line = read_jx_file.decode_line(raw)
-        stripped = line.strip()
-        if not stripped.startswith("--"):
-            text_lines.append(line)
-    body = "\n".join(text_lines)
+    body = _strip_lua_comments(lua_file)
 
     is_trap_file = _has_trap_dir_segment(lua_file)
     if is_trap_file:
@@ -574,9 +617,14 @@ def inspect_lua_semantics(lua_file: Path | None) -> dict[str, Any]:
 
     has_f1 = re.search(r"SetFightState\(\s*1\s*\)", body) is not None
     has_f0 = re.search(r"SetFightState\(\s*0\s*\)", body) is not None
-    nw = re.search(r"NewWorld\(\s*(\d+)", body)
-    if nw:
-        info["target_map_id"] = int(nw.group(1))
+    nw_ids = sorted({int(m.group(1)) for m in re.finditer(r"NewWorld\(\s*(\d+)", body)})
+    if nw_ids:
+        info["target_map_id"] = nw_ids[0]
+        info["target_map_ids"] = nw_ids
+        if has_f1 and not has_f0:
+            info["target_fight_mode"] = 1
+        elif has_f0 and not has_f1:
+            info["target_fight_mode"] = 0
     elif has_f1 and has_f0:
         info["is_bidirectional_gate"] = True
 
@@ -970,7 +1018,8 @@ def load_map_ground_truth(map_id: int, server1_dir: Path | None = None, client_d
         disp_scr, lua_fp = trap_script_lookup.get(tid, ("", None))
         sem = inspect_lua_semantics(lua_fp)
         tmap = sem["target_map_id"]
-        in_min = True if (tmap is None or not minimal_maps) else (tmap in minimal_maps)
+        tmaps = sem["target_map_ids"]
+        in_min = True if (not tmaps or not minimal_maps) else any(m in minimal_maps for m in tmaps)
         traps.append(
             TrapEntity(
                 trap_id=tid,
@@ -978,6 +1027,8 @@ def load_map_ground_truth(map_id: int, server1_dir: Path | None = None, client_d
                 script_path=disp_scr,
                 is_bidirectional_gate=sem["is_bidirectional_gate"],
                 target_map_id=tmap,
+                target_map_ids=tmaps,
+                target_fight_mode=sem["target_fight_mode"],
                 min_level=sem["min_level"],
                 in_minimal_worldset=in_min,
             )
@@ -1153,14 +1204,35 @@ def solve_npc_disk_cover(
 # Static Scenario Simulator & Coverage Auditor
 # ---------------------------------------------------------------------------
 
-def audit_scenario(scenario_path: Path, strict: bool = False) -> dict[str, Any]:
+def audit_scenario(
+    scenario_path: Path,
+    strict: bool = False,
+    check_min_world: bool = False,
+) -> dict[str, Any]:
     sc = json.loads(scenario_path.read_text(encoding="utf-8"))
     target_map_id = int(sc["mapId"])
-    gt = load_map_ground_truth(target_map_id)
+    srv_dir = resolve_server1_dir()
+    minimal_maps = load_minimal_test_maps()
+    gt = load_map_ground_truth(target_map_id, server1_dir=srv_dir)
 
     steps: list[dict[str, Any]] = sc.get("steps", [])
     terrain_errors: list[str] = []
     sequence_errors: list[str] = []
+    semantic_errors: list[str] = []
+    minimal_worldset_warnings: list[str] = []
+    rng_warnings: list[str] = []
+
+    lua_cache: dict[Path, str] = {}
+
+    def _load_script_tree(script_path: str) -> str:
+        fp = resolve_script_on_disk(srv_dir, script_path)
+        return read_lua_with_includes(srv_dir, fp, max_depth=4, cache=lua_cache)
+
+    def _load_direct_script(script_path: str) -> str:
+        fp = resolve_script_on_disk(srv_dir, script_path)
+        if fp is None or not fp.is_file():
+            return ""
+        return _strip_lua_comments(fp)
 
     # State machine
     cur_map = int(sc.get("nativePlaceId", target_map_id))
@@ -1178,6 +1250,34 @@ def audit_scenario(scenario_path: Path, strict: bool = False) -> dict[str, Any]:
     covered_dummy_scripts: set[str] = set()
     saw_shop_buy = False
     saw_storage_action = False
+
+    # Semantic cross-check trackers for gm_grant_item (genre=4) and gm_set_task (value!=0)
+    # Each entry: [step_idx, step_name, id_val, verified_bool, interacted_scripts_list]
+    primed_event_items: list[list[Any]] = []
+    primed_tasks: list[list[Any]] = []
+    last_interacted_npcs: list[NpcEntity] = []
+    warned_rng_keys: set[tuple[int, str]] = set()
+
+    def _verify_primes_against_scripts(script_paths: list[str]) -> None:
+        if not script_paths or (
+            all(p[3] for p in primed_event_items) and all(p[3] for p in primed_tasks)
+        ):
+            return
+        combined = "\n".join(_load_script_tree(sp) for sp in script_paths if sp)
+        if not combined:
+            return
+        for entry in primed_event_items:
+            if not entry[3]:
+                if re.search(rf"\b{entry[2]}\b", combined):
+                    entry[3] = True
+                else:
+                    entry[4].extend(sp for sp in script_paths if sp and sp not in entry[4])
+        for entry in primed_tasks:
+            if not entry[3]:
+                if re.search(rf"\b{entry[2]}\b", combined):
+                    entry[3] = True
+                else:
+                    entry[4].extend(sp for sp in script_paths if sp and sp not in entry[4])
 
     if not steps or steps[0].get("type", "").lower() != "login":
         sequence_errors.append("steps[0] must have type='login'.")
@@ -1214,6 +1314,18 @@ def audit_scenario(scenario_path: Path, strict: bool = False) -> dict[str, Any]:
         elif stype == "gm_set_fight_mode":
             cur_fight = 1 if int(step.get("value", 1)) != 0 else 0
 
+        elif stype == "gm_grant_item":
+            genre = int(step.get("genre") or 0)
+            detail = int(step.get("detailType") or 0)
+            if genre == 4 and detail > 0:
+                primed_event_items.append([idx, sname, detail, False, []])
+
+        elif stype == "gm_set_task":
+            task_id = int(step.get("taskId") or 0)
+            val = int(step.get("value") or 0)
+            if task_id > 0 and val != 0:
+                primed_tasks.append([idx, sname, task_id, False, []])
+
         elif stype == "walk_to":
             if step.get("tileX") is not None and step.get("tileY") is not None:
                 cur_tx, cur_ty = int(step["tileX"]), int(step["tileY"])
@@ -1244,6 +1356,24 @@ def audit_scenario(scenario_path: Path, strict: bool = False) -> dict[str, Any]:
                     for gate_lv in n.level_gates:
                         npc_levels_seen[i].add("blocked" if cur_level < gate_lv else "unlocked")
                     cur_tx, cur_ty = n.tile_x, n.tile_y
+                last_interacted_npcs = [gt.dialog_npcs[i] for i in matched]
+                _verify_primes_against_scripts([n.script_path for n in last_interacted_npcs])
+
+        elif stype == "select_dialog":
+            for n in last_interacted_npcs:
+                if not n.script_path:
+                    continue
+                direct_body = _load_direct_script(n.script_path)
+                if re.search(r"\brandom\s*\(", direct_body) and re.search(r"\b(?:Talk|Say|AddMagic)\s*\(", direct_body):
+                    wkey = (idx, n.script_path)
+                    if wkey not in warned_rng_keys:
+                        warned_rng_keys.add(wkey)
+                        rng_warnings.append(
+                            f"Step #{idx} '{sname}' selects dialog on '{n.display_name}' ({n.script_path}) which branches on random() — may diverge between Legacy and Shadow on Live Dual-Run."
+                        )
+
+        elif stype == "close_dialog":
+            last_interacted_npcs = []
 
         elif stype == "crawl_region_npcs":
             if cur_map == target_map_id:
@@ -1274,11 +1404,14 @@ def audit_scenario(scenario_path: Path, strict: bool = False) -> dict[str, Any]:
             ty = int(step["tileY"]) if step.get("tileY") is not None else cur_ty
             max_r = int(step.get("maxRadiusTiles") or 12)
             if smap == target_map_id:
+                matched_obj_scripts: list[str] = []
                 for i, o in enumerate(gt.objects):
                     if math.hypot(o.tile_x - tx, o.tile_y - ty) <= max_r:
                         if step.get("dataId") is None or int(step["dataId"]) == o.data_id:
                             covered_obj_indices.add(i)
                             cur_tx, cur_ty = o.tile_x, o.tile_y
+                            matched_obj_scripts.append(o.script_path)
+                _verify_primes_against_scripts(matched_obj_scripts)
 
         elif stype == "step_trap":
             tid = int(step["trapId"]) if step.get("trapId") is not None else 0
@@ -1287,10 +1420,37 @@ def audit_scenario(scenario_path: Path, strict: bool = False) -> dict[str, Any]:
                 t_ent = next((t for t in gt.traps if t.trap_id == tid), None)
                 if t_ent is not None:
                     cur_tx, cur_ty = t_ent.sample_tile
+                    _verify_primes_against_scripts([t_ent.script_path])
                     if t_ent.is_bidirectional_gate:
                         next_f = int(step["expectedFightMode"]) if step.get("expectedFightMode") is not None else (1 - cur_fight)
                         trap_fight_edges[tid].add((cur_fight, next_f))
                         cur_fight = next_f
+                    else:
+                        exp_map = step.get("expectedMapId")
+                        if exp_map is not None:
+                            exp_map_i = int(exp_map)
+                            if (
+                                t_ent.target_map_ids
+                                and exp_map_i not in t_ent.target_map_ids
+                                and exp_map_i != target_map_id
+                            ):
+                                semantic_errors.append(
+                                    f"Step #{idx} '{sname}' step_trap {tid} ({t_ent.script_path}) expects Map {exp_map_i}, but Lua teleports to Map {t_ent.target_map_ids}."
+                                )
+                            if exp_map_i != target_map_id and minimal_maps and exp_map_i not in minimal_maps:
+                                minimal_worldset_warnings.append(
+                                    f"Step #{idx} '{sname}' expects transition to Map {exp_map_i} ({t_ent.script_path}), which is NOT in MINIMAL_TEST_MAPS."
+                                )
+                        exp_fight = step.get("expectedFightMode")
+                        if (
+                            exp_fight is not None
+                            and t_ent.target_fight_mode is not None
+                            and (exp_map is None or int(exp_map) != target_map_id)
+                            and int(exp_fight) != t_ent.target_fight_mode
+                        ):
+                            semantic_errors.append(
+                                f"Step #{idx} '{sname}' step_trap {tid} ({t_ent.script_path}) expects FightMode={exp_fight}, but Lua sets SetFightState({t_ent.target_fight_mode})."
+                            )
                     if t_ent.min_level is not None:
                         trap_level_edges[tid].add("blocked" if cur_level < t_ent.min_level else "unlocked")
             if step.get("expectedMapId") is not None:
@@ -1305,12 +1465,15 @@ def audit_scenario(scenario_path: Path, strict: bool = False) -> dict[str, Any]:
             ty = int(step["tileY"]) if step.get("tileY") is not None else cur_ty
             max_r = int(step.get("maxRadiusTiles") or 20)
             if smap == target_map_id:
+                matched_mon_scripts: list[str] = []
                 for m in gt.scripted_monsters:
                     name_ok = bool(npc_name) and (npc_name in m.display_name.lower() or m.display_name.lower() in npc_name)
                     tpl_ok = tpl_id is not None and int(tpl_id) == m.template_id
                     if (name_ok or tpl_ok) and math.hypot(m.tile_x - tx, m.tile_y - ty) <= max_r:
                         covered_dummy_scripts.add(m.script_path)
                         cur_tx, cur_ty = m.tile_x, m.tile_y
+                        matched_mon_scripts.append(m.script_path)
+                _verify_primes_against_scripts(matched_mon_scripts)
 
         elif stype == "buy_shop_item":
             saw_shop_buy = True
@@ -1395,13 +1558,27 @@ def audit_scenario(scenario_path: Path, strict: bool = False) -> dict[str, Any]:
     if has_boxes and not saw_storage_action:
         branch_gaps.append("Map has storage boxes (OpenBox), but scenario has 0 'store_money'/'box_operate' wire actions.")
 
+    for g_idx, g_name, detail, verified, seen_scripts in primed_event_items:
+        if not verified:
+            sample = ", ".join(seen_scripts[:3]) if seen_scripts else "(no subsequent interaction)"
+            semantic_errors.append(
+                f"Step #{g_idx} '{g_name}' grants EventItem (4, {detail}), which is NEVER referenced in any subsequent interacted Lua script ({sample})."
+            )
+    for t_idx, t_name, task_id, verified, seen_scripts in primed_tasks:
+        if not verified:
+            sample = ", ".join(seen_scripts[:3]) if seen_scripts else "(no subsequent interaction)"
+            semantic_errors.append(
+                f"Step #{t_idx} '{t_name}' primes Task {task_id}, which is NEVER referenced in any subsequent interacted Lua script ({sample})."
+            )
+
     passed = (
         not terrain_errors
         and not sequence_errors
         and not uncovered_npcs
         and not uncovered_objs
         and not uncovered_traps
-        and (not strict or (not uncovered_dummy_scripts and not branch_gaps))
+        and (not strict or (not uncovered_dummy_scripts and not branch_gaps and not semantic_errors))
+        and (not check_min_world or not minimal_worldset_warnings)
     )
 
     return {
@@ -1423,11 +1600,14 @@ def audit_scenario(scenario_path: Path, strict: bool = False) -> dict[str, Any]:
         },
         "terrainErrors": terrain_errors,
         "sequenceErrors": sequence_errors,
+        "semanticErrors": semantic_errors,
         "uncoveredDialogNpcs": uncovered_npcs,
         "uncoveredObjects": uncovered_objs,
         "uncoveredTraps": uncovered_traps,
         "uncoveredScriptedMonsterGroups": uncovered_dummy_scripts,
         "stateAndEconomyBranchGaps": branch_gaps,
+        "minimalWorldsetWarnings": minimal_worldset_warnings,
+        "rngWarnings": rng_warnings,
     }
 
 
@@ -1559,7 +1739,7 @@ def cmd_plan_cover(args: argparse.Namespace) -> int:
 
 
 def cmd_audit(args: argparse.Namespace) -> int:
-    report = audit_scenario(Path(args.scenario), strict=args.strict)
+    report = audit_scenario(Path(args.scenario), strict=args.strict, check_min_world=args.check_min_world)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
@@ -1574,6 +1754,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
         for label, key in (
             ("Terrain Errors", "terrainErrors"),
             ("Sequence Errors", "sequenceErrors"),
+            ("Semantic Ground-Truth Errors", "semanticErrors"),
             ("Uncovered Dialog NPCs", "uncoveredDialogNpcs"),
             ("Uncovered Map Objects", "uncoveredObjects"),
             ("Uncovered Traps/Portals", "uncoveredTraps"),
@@ -1583,6 +1764,16 @@ def cmd_audit(args: argparse.Namespace) -> int:
             items = report[key]
             if items:
                 print(f"\n[!] {label} ({len(items)}):")
+                for it in items:
+                    print(f"    - {it}")
+        for label, key in (
+            ("Minimal Worldset Warnings", "minimalWorldsetWarnings"),
+            ("RNG Branch Warnings", "rngWarnings"),
+        ):
+            items = report[key]
+            if items:
+                prefix = "[!]" if (key == "minimalWorldsetWarnings" and args.check_min_world) else "[i]"
+                print(f"\n{prefix} {label} ({len(items)}):")
                 for it in items:
                     print(f"    - {it}")
     return 0 if report["passed"] else 1
@@ -1606,7 +1797,8 @@ def main() -> int:
 
     p_aud = sub.add_parser("audit", help="Audit a .scenario.json file against Legacy Ground Truth.")
     p_aud.add_argument("--scenario", type=str, required=True, help="Path to .scenario.json.")
-    p_aud.add_argument("--strict", action="store_true", help="Fail on scripted monster & bidirectional/economy branch gaps too.")
+    p_aud.add_argument("--strict", action="store_true", help="Fail on scripted monster, semantic, & bidirectional/economy branch gaps too.")
+    p_aud.add_argument("--check-min-world", action="store_true", help="Also fail if any cross-map portal expects a destination map missing from MINIMAL_TEST_MAPS.")
     p_aud.add_argument("--json", action="store_true", help="Output JSON.")
     p_aud.set_defaults(func=cmd_audit)
 

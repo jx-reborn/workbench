@@ -672,5 +672,67 @@ public sealed class WireParityScenarioAndPathfinderTests
         Assert.Equal(expectedTraps, counts.GetProperty("trapsCovered").GetInt32());
         Assert.Equal(expectedScriptedMonsters, counts.GetProperty("scriptedMonsterGroupsTotal").GetInt32());
         Assert.Equal(expectedScriptedMonsters, counts.GetProperty("scriptedMonsterGroupsCovered").GetInt32());
+        Assert.Empty(root.GetProperty("semanticErrors").EnumerateArray());
+    }
+
+    [Fact]
+    public void MapScenarioAuditor_WhenEventItemOrPortalFightModeContradictsLegacyLua_ShouldFailStrictAudit()
+    {
+        string mapsScenarioDir = FindScenarioMapsDirectory();
+        string scenarioPath = Path.Combine(mapsScenarioDir, "037_bien-kinh.scenario.json");
+        Assert.True(File.Exists(scenarioPath), $"Missing scenario file: {scenarioPath}");
+
+        DirectoryInfo? workbenchRoot = new(mapsScenarioDir);
+        while (workbenchRoot is not null && !File.Exists(Path.Combine(workbenchRoot.FullName, ".agents", "skills", "khao-sat-ban-do", "scripts", "audit_map_scenario.py")))
+        {
+            workbenchRoot = workbenchRoot.Parent;
+        }
+
+        Assert.NotNull(workbenchRoot);
+        string auditScript = Path.Combine(workbenchRoot.FullName, ".agents", "skills", "khao-sat-ban-do", "scripts", "audit_map_scenario.py");
+
+        string mutatedJson = File.ReadAllText(scenarioPath)
+            .Replace("\"detailType\": 379", "\"detailType\": 381", StringComparison.Ordinal)
+            .Replace("\"trapId\": 1869786836,\r\n      \"expectedMapId\": 100,\r\n      \"expectedFightMode\": 1", "\"trapId\": 1869786836,\r\n      \"expectedMapId\": 100,\r\n      \"expectedFightMode\": 0", StringComparison.Ordinal)
+            .Replace("\"trapId\": 1869786836,\n      \"expectedMapId\": 100,\n      \"expectedFightMode\": 1", "\"trapId\": 1869786836,\n      \"expectedMapId\": 100,\n      \"expectedFightMode\": 0", StringComparison.Ordinal);
+
+        string tempScenario = Path.Combine(Path.GetTempPath(), $"bien-kinh-semantic-neg-{Guid.NewGuid():N}.scenario.json");
+        try
+        {
+            File.WriteAllText(tempScenario, mutatedJson);
+
+            var psi = new ProcessStartInfo("python", $"\"{auditScript}\" audit --scenario \"{tempScenario}\" --strict --json")
+            {
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            using Process proc = Process.Start(psi)!;
+            string stdout = proc.StandardOutput.ReadToEnd();
+            string stderr = proc.StandardError.ReadToEnd();
+            proc.WaitForExit();
+
+            Assert.False(string.IsNullOrWhiteSpace(stdout), $"Auditor produced empty output. STDERR:\n{stderr}");
+            using JsonDocument doc = JsonDocument.Parse(stdout);
+            JsonElement root = doc.RootElement;
+
+            Assert.Equal(1, proc.ExitCode);
+            Assert.False(root.GetProperty("passed").GetBoolean());
+
+            List<string> semanticErrors = root.GetProperty("semanticErrors")
+                .EnumerateArray()
+                .Select(e => e.GetString() ?? string.Empty)
+                .ToList();
+            Assert.Contains(semanticErrors, e => e.Contains("(4, 381)", StringComparison.Ordinal));
+            Assert.Contains(semanticErrors, e => e.Contains("1869786836", StringComparison.Ordinal) && e.Contains("SetFightState(1)", StringComparison.Ordinal));
+        }
+        finally
+        {
+            if (File.Exists(tempScenario))
+            {
+                File.Delete(tempScenario);
+            }
+        }
     }
 }

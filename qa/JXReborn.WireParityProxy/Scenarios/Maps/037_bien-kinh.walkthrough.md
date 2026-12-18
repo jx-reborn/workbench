@@ -56,7 +56,7 @@ Tài liệu đặc tả khảo sát đầu-cuối đồng bộ 1-1 với kịch 
 
 | Mã / Tên cơ chế | NPC / Vật thể tham gia | Biến `Task` & Vật phẩm Ground Truth | Chuỗi chuyển trạng thái kiểm chứng |
 | :--- | :--- | :--- | :--- |
-| **Thiên Nhẫn Thư Tín Bạch Công Tử (`Task 123`)** | Bạch Công Tử `(1659,3065)` | `Task 123`: `20 -> 30` (`Lv >= 20`); `Thư của Đường Bất Nhiễm` `(4,381)` -> `Thư hồi âm của Bạch Công Tử` | Kiểm chứng chặn `Lv 1` (`Lv < 20`) -> tại `Lv 80` giao Thư của Đường Bất Nhiễm nhận Thư hồi âm (`Task 123 = 30`) |
+| **Thiên Nhẫn Thư Tín Bạch Công Tử (`Task 123`)** | Bạch Công Tử `(1659,3065)` | `Task 123`: `20 -> 30` (`Lv >= 20`); `Thư của Đường Bất Nhiễm` `(4,379)` -> `Thư hồi âm của Bạch Công Tử` `(4,380)` | Kiểm chứng chặn `Lv 1` (`Lv < 20`) -> tại `Lv 80` giao Thư của Đường Bất Nhiễm nhận Thư hồi âm (`Task 123 = 30`) |
 | **Dịch Trạm Đưa Thư (`Task 12`) & Quốc Chiến** | Dịch trạm dịch quan, Nội các thượng thư `(1785,3041)`, Thần tài Bách Nhân Lôi Đài `(1762,3051)` | `Task 12`, Quốc Chiến Tống–Kim, Lôi Đài | Đối thoại kiểm chứng đầy đủ Dịch quan, Nội các thượng thư, Hoàng Bảo Câu và Bách Nhân Lôi Đài |
 | **Kiếp Phú Tế Bần (`Skill 400`) & Sòng Bạc** | Ăn mày `(1634,3134)` (`汴京_乞丐.lua`), Chủ sòng bạc | `Task 16`, `AskClientForNumber` (`0x82`) | Bố thí Ăn mày và đặt cược xúc xắc `input_number = 10` tại Chủ sòng bạc |
 

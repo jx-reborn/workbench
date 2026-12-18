@@ -1604,14 +1604,14 @@
       "value": 20
     },
     {
-      "name": "GrantTangBuRanLetter381FromMap25",
+      "name": "GrantTangBuRanLetter379FromMap25",
       "type": "gm_grant_item",
       "region": "Stage 4 - City Quests, Specialty Systems & Combat",
       "genre": 4,
-      "detailType": 381,
+      "detailType": 379,
       "particularType": 0,
       "level": 1,
-      "notes": "Cross-map prerequisite item from Map 25 Đường Môn."
+      "notes": "Cross-map prerequisite item from Map 25 Đường Môn (HaveItem(379) in 汴京_路人6白公子对话.lua)."
     },
     {
       "name": "TeleportBaiGongZiQuest_1659_3065",
